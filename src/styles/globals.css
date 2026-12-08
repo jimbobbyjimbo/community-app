@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import './ui.css';
+
+@theme inline {
+  --font-sans: var(--font-noto-sans);
+  --font-serif: var(--font-aleo);
+  --font-headline: var(--font-nunito);
+  --font-display--font-feature-settings: 'ss01';
+  --container-8xl: 88rem;
+  --text-xxs: 0.625rem;
+}
+
+@layer base {
+  [inert] ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer epr, theme, base, components, utilities;

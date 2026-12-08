@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["unicorn", "typescript", "react", "oxc", "nextjs", "jsx-a11y", "import"],
+  "jsPlugins": [
+    {
+      "name": "@clerk/next",
+      "specifier": "@clerk/eslint-plugin/next"
+    }
+  ],
+  "rules": {
+    "@clerk/next/require-auth-protection": [
+      "error",
+      {
+        "protected": ["**"],
+        "public": ["src/app/sign-in/**", "src/app/sign-up/**"]
+      }
+    ]
+  },
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  },
+  "ignorePatterns": [".next/**", "public/**", "out/**", "build/**", "next-env.d.ts"]
+}
