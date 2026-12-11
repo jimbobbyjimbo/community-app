@@ -1,3 +1,19 @@
+.toast-viewport {
+  position: fixed;
+  z-index: 1;
+  width: calc(100vw - 2rem);
+  margin: 0 auto;
+  bottom: 1rem;
+  right: 1rem;
+  left: auto;
+  top: auto;
+  @media (min-width: 500px) {
+    bottom: 2rem;
+    ight: 2rem;
+    width: 22.5rem;
+  }
+}
+
 .toast-root {
   --gap: 0.75rem;
   --peek: 0.75rem;

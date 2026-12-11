@@ -26,13 +26,7 @@
       "prettier": {
         "allowed": false,
       },
-      "formatter": [
-        {
-          "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+      "language_servers": ["oxfmt", "tailwindcss-language-server"],
     },
     "HTML": {
       "format_on_save": "on",

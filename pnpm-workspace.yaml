@@ -1,2 +1,6 @@
 allowBuilds:
-  esbuild: false
+  core-js: true
+  esbuild: true
+permissions:
+  drizzle-kit:
+    skills: true

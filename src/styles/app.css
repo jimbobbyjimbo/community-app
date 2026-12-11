@@ -2,8 +2,8 @@
 @import './ui.css';
 
 @theme inline {
-  --font-sans: var(--font-noto-sans);
-  --font-serif: var(--font-aleo);
+  --font-sans: var(--font-source-sans);
+  --font-serif: var(--font-recursive);
   --font-headline: var(--font-nunito);
   --font-display--font-feature-settings: 'ss01';
   --container-8xl: 88rem;

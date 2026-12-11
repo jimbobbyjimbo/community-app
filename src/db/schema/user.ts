@@ -1,0 +1,122 @@
+import { sql } from 'drizzle-orm';
+import * as t from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
+
+import { tz } from '@/db/helpers';
+
+/* ENUMS */
+export const colourSchemeEnum = pgEnum('colour_scheme', [
+  'teal',
+  'slate',
+  'blue',
+  'green',
+  'pink',
+  'purple',
+]);
+export const followNotificationsEnum = pgEnum('follow_notifications', ['all', 'post_only']);
+export const fontSizeEnum = pgEnum('font_size', ['sm', 'base', 'l', 'xl']);
+export const themeModeEnum = t.pgEnum('theme_mode', ['system', 'light', 'dark']);
+export const motionPrefEnum = t.pgEnum('motion_pref', ['system', 'reduce', 'full']);
+export const userRoleEnum = pgEnum('user_role', ['member', 'moderator', 'admin']);
+export const userTypeEnum = pgEnum('user_type', ['citizen', 'expert']);
+
+/* TABLES */
+export const user = table('user', {
+  id: t.uuid('id').defaultRandom().primaryKey(),
+  clerkId: t.varchar('clerk_id').notNull().unique(),
+  role: userRoleEnum().default('member').notNull(),
+  type: userTypeEnum().default('citizen').notNull(),
+  username: t.varchar('username', { length: 60 }).notNull().unique(),
+  bio: t.text('bio'),
+  region: t.varchar('region', { length: 80 }),
+  avatarKey: t.text('avatar_key'),
+  avatarSmallKey: t.text('avatar_small_key'),
+  expertTitle: t.varchar('expert_title', { length: 120 }),
+  createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+  updatedAt: t.timestamp('updated_at', tz).$onUpdate(() => new Date()),
+});
+
+export const followers = table(
+  'followers',
+  {
+    id: t.serial('id').primaryKey(),
+    userId: t
+      .uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    followsUserId: t
+      .uuid('follows_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    notifications: followNotificationsEnum().notNull().default('all'),
+    createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+  },
+  (table) => [
+    t.unique('followers_pair_uq').on(table.userId, table.followsUserId),
+    t.index('followers_follows_idx').on(table.followsUserId),
+    t.check('followers_not_self_chk', sql`${table.userId} <> ${table.followsUserId}`),
+  ],
+);
+
+export const blocks = table(
+  'blocks',
+  {
+    id: t.serial('id').primaryKey(),
+    userId: t
+      .uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    blockUserId: t
+      .uuid('block_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+  },
+  (table) => [
+    t.unique('blocks_pair_uq').on(table.userId, table.blockUserId),
+    t.index('blocks_blocked_idx').on(table.blockUserId),
+    t.check('blocks_not_self_chk', sql`${table.userId} <> ${table.blockUserId}`),
+  ],
+);
+
+export const badge = table('badge', {
+  id: t.serial('id').primaryKey(),
+  slug: t.varchar('slug', { length: 60 }).notNull().unique(),
+  name: t.varchar('name', { length: 80 }).notNull(),
+  description: t.text('description'),
+  iconKey: t.text('icon_key').unique(),
+  isAutomatic: t.boolean('is_automatic').notNull().default(false),
+  createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+});
+
+export const userBadge = table(
+  'user_badge',
+  {
+    userId: t
+      .uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    badgeId: t
+      .integer('badge_id')
+      .notNull()
+      .references(() => badge.id, { onDelete: 'cascade' }),
+    awardedBy: t.uuid('awarded_by').references(() => user.id, { onDelete: 'set null' }),
+    awardedAt: t.timestamp('awarded_at', tz).notNull().defaultNow(),
+  },
+  (table) => [t.primaryKey({ columns: [table.userId, table.badgeId] })],
+);
+
+export const userPreferences = table('user_preferences', {
+  userId: t
+    .uuid('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  muted: t.boolean('muted').notNull().default(false),
+  mutedUntil: t.timestamp('muted_until', tz),
+  colourScheme: colourSchemeEnum('colour_scheme').notNull().default('slate'),
+  themeMode: themeModeEnum('theme_mode').notNull().default('system'),
+  motionPref: motionPrefEnum('motion_pref').notNull().default('system'),
+  fontSize: fontSizeEnum('font_size').notNull().default('base'),
+  createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+  updatedAt: t.timestamp('updated_at', tz).$onUpdate(() => new Date()),
+});

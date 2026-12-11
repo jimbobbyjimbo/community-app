@@ -25,6 +25,7 @@
       "@/lib/*": ["./src/lib/*"],
       "@/styles/*": ["./src/styles/*"],
       "@/utils/*": ["./src/utils/*"],
+      "@/fonts/*": ["./src/fonts/*"],
     },
   },
   "include": [
