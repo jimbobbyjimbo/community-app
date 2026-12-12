@@ -86,9 +86,9 @@ export function Waitlist() {
       <button
         type="submit"
         disabled={waitlistForm.isSubmitting || isPending}
-        className="cursor-pointer rounded-md bg-yellow-400 px-4 py-2 font-medium text-black transition-colors duration-300 ease-out hover:bg-yellow-500"
+        className="cursor-pointer rounded-md bg-yellow-400 px-4 py-2 font-semibold text-black transition-colors duration-300 ease-out hover:bg-yellow-500"
       >
-        {waitlistForm.isSubmitting || isPending ? 'Submitting...' : 'Sign Up'}
+        {waitlistForm.isSubmitting || isPending ? 'Submitting...' : 'Join Waitlist'}
       </button>
     </Form>
   );

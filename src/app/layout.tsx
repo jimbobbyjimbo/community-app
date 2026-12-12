@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
+import { Navbar } from '@/components/global/navigation/navbar';
 import { ToastProvider } from '@/lib/providers/toast-provider';
 
 export const metadata: Metadata = {
@@ -37,11 +38,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`h-full antialiased ${sourceSans.variable} ${recursive.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
-      <body className="flex bg-linear-to-r from-zinc-50 via-zinc-200 to-zinc-50 font-sans text-zinc-800 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 dark:text-zinc-200">
+      <body className="flex bg-linear-to-br from-teal-800 to-blue-950 font-sans text-zinc-800 dark:text-zinc-200">
         <ClerkProvider waitlistUrl="/">
           <ToastProvider>
-            <div className="isolate flex max-h-screen w-full flex-col overflow-hidden">
-              <div className="flex-1">{children}</div>
+            <div className="isolate h-screen w-full overflow-hidden">
+              <Navbar />
+              <main className="h-full">{children}</main>
             </div>
           </ToastProvider>
         </ClerkProvider>
