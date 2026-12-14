@@ -2,11 +2,12 @@ import { sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import * as t from 'drizzle-orm/pg-core';
 import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
+import type { SerializedEditorState } from 'lexical';
 
-import { tz } from '@/db/helpers';
 import type { LinkPreview } from '@/lib/types';
 
-import { user } from './user';
+import { tz } from '../helpers';
+import { userProfile } from './user';
 
 export const contentStatusEnum = pgEnum('content_status', [
   'draft',
@@ -32,9 +33,9 @@ export const post = table(
   'post',
   {
     id: t.uuid('id').defaultRandom().primaryKey(),
-    authorId: t.uuid('author_id').references(() => user.id, { onDelete: 'set null' }),
+    authorId: t.uuid('author_id').references(() => userProfile.userId, { onDelete: 'set null' }),
     categoryId: t.integer('category_id').references(() => category.id, { onDelete: 'set null' }),
-    content: t.jsonb('content').notNull(),
+    content: t.jsonb('content').$type<SerializedEditorState>().notNull(),
     linkPreview: t.jsonb('link_preview').$type<LinkPreview>(),
     status: contentStatusEnum().default('published').notNull(),
     isPinned: t.boolean('is_pinned').default(false).notNull(),
@@ -87,7 +88,7 @@ export const postMentions = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     postId: t
       .uuid('post_id')
       .notNull()
@@ -110,8 +111,8 @@ export const comment = table(
     parentId: t
       .uuid('parent_id')
       .references((): AnyPgColumn => comment.id, { onDelete: 'cascade' }),
-    authorId: t.uuid('author_id').references(() => user.id, { onDelete: 'set null' }),
-    content: t.jsonb('content').notNull(),
+    authorId: t.uuid('author_id').references(() => userProfile.userId, { onDelete: 'set null' }),
+    content: t.jsonb('content').$type<SerializedEditorState>().notNull(),
     status: contentStatusEnum().notNull().default('published'),
     createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
     updatedAt: t.timestamp('updated_at', tz).$onUpdate(() => new Date()),
@@ -148,7 +149,7 @@ export const commentMentions = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     commentId: t
       .uuid('comment_id')
       .notNull()
@@ -167,7 +168,7 @@ export const reaction = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     postId: t.uuid('post_id').references(() => post.id, { onDelete: 'cascade' }),
     commentId: t.uuid('comment_id').references(() => comment.id, { onDelete: 'cascade' }),
     emoji: t.varchar('emoji', { length: 32 }).notNull(),
@@ -189,7 +190,9 @@ export const media = table(
   {
     id: t.uuid('id').defaultRandom().primaryKey(),
     status: mediaStatusEnum().notNull().default('pending'),
-    uploaderId: t.uuid('uploader_id').references(() => user.id, { onDelete: 'set null' }),
+    uploaderId: t
+      .uuid('uploader_id')
+      .references(() => userProfile.userId, { onDelete: 'set null' }),
     postId: t.uuid('post_id').references(() => post.id, { onDelete: 'cascade' }),
     commentId: t.uuid('comment_id').references(() => comment.id, { onDelete: 'cascade' }),
     kind: mediaKindEnum().notNull(),

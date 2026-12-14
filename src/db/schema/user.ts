@@ -2,9 +2,13 @@ import { sql } from 'drizzle-orm';
 import * as t from 'drizzle-orm/pg-core';
 import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
 
-import { tz } from '@/db/helpers';
+import { tz } from '../helpers';
+import { userInNeonAuth } from '../neon-auth';
 
-/* ENUMS */
+export const userRoleEnum = pgEnum('user_role', ['member', 'expert', 'moderator', 'admin']);
+
+export const followNotificationsEnum = pgEnum('follow_notifications', ['all', 'post_only']);
+
 export const colourSchemeEnum = pgEnum('colour_scheme', [
   'teal',
   'slate',
@@ -13,19 +17,21 @@ export const colourSchemeEnum = pgEnum('colour_scheme', [
   'pink',
   'purple',
 ]);
-export const followNotificationsEnum = pgEnum('follow_notifications', ['all', 'post_only']);
-export const fontSizeEnum = pgEnum('font_size', ['sm', 'base', 'l', 'xl']);
-export const themeModeEnum = t.pgEnum('theme_mode', ['system', 'light', 'dark']);
-export const motionPrefEnum = t.pgEnum('motion_pref', ['system', 'reduce', 'full']);
-export const userRoleEnum = pgEnum('user_role', ['member', 'moderator', 'admin']);
-export const userTypeEnum = pgEnum('user_type', ['citizen', 'expert']);
 
-/* TABLES */
-export const user = table('user', {
+export const themeModeEnum = t.pgEnum('theme_mode', ['system', 'light', 'dark']);
+
+export const fontSizeEnum = pgEnum('font_size', ['small', 'regular', 'large', 'extraLarge']);
+
+export const motionPrefEnum = t.pgEnum('motion_pref', ['system', 'reduce', 'full']);
+
+export const userProfile = table('user_profile', {
   id: t.uuid('id').defaultRandom().primaryKey(),
-  clerkId: t.varchar('clerk_id').notNull().unique(),
+  userId: t
+    .uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => userInNeonAuth.id, { onDelete: 'cascade' }),
   role: userRoleEnum().default('member').notNull(),
-  type: userTypeEnum().default('citizen').notNull(),
   username: t.varchar('username', { length: 60 }).notNull().unique(),
   bio: t.text('bio'),
   region: t.varchar('region', { length: 80 }),
@@ -43,11 +49,11 @@ export const followers = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     followsUserId: t
       .uuid('follows_user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     notifications: followNotificationsEnum().notNull().default('all'),
     createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
   },
@@ -65,11 +71,11 @@ export const blocks = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     blockUserId: t
       .uuid('block_user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
   },
   (table) => [
@@ -95,12 +101,12 @@ export const userBadge = table(
     userId: t
       .uuid('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
     badgeId: t
       .integer('badge_id')
       .notNull()
       .references(() => badge.id, { onDelete: 'cascade' }),
-    awardedBy: t.uuid('awarded_by').references(() => user.id, { onDelete: 'set null' }),
+    awardedBy: t.uuid('awarded_by').references(() => userProfile.userId, { onDelete: 'set null' }),
     awardedAt: t.timestamp('awarded_at', tz).notNull().defaultNow(),
   },
   (table) => [t.primaryKey({ columns: [table.userId, table.badgeId] })],
@@ -110,13 +116,13 @@ export const userPreferences = table('user_preferences', {
   userId: t
     .uuid('user_id')
     .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
+    .references(() => userProfile.userId, { onDelete: 'cascade' }),
   muted: t.boolean('muted').notNull().default(false),
   mutedUntil: t.timestamp('muted_until', tz),
   colourScheme: colourSchemeEnum('colour_scheme').notNull().default('slate'),
   themeMode: themeModeEnum('theme_mode').notNull().default('system'),
   motionPref: motionPrefEnum('motion_pref').notNull().default('system'),
-  fontSize: fontSizeEnum('font_size').notNull().default('base'),
+  fontSize: fontSizeEnum('font_size').notNull().default('regular'),
   createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
   updatedAt: t.timestamp('updated_at', tz).$onUpdate(() => new Date()),
 });

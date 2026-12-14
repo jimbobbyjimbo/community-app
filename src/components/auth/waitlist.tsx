@@ -5,7 +5,7 @@ import { startTransition, useActionState, useEffect } from 'react';
 
 import { submitWaitlist } from '@/actions/public/waitlist';
 import { SelectInput, TextInput } from '@/components/forms';
-import { waitlistSchema } from '@/lib/definitions/auth';
+import { WaitlistSchema } from '@/lib/definitions/auth';
 import { useToastActions } from '@/lib/hooks/toast-hook';
 
 export const memberTypes = [
@@ -26,11 +26,11 @@ const FORM_FIELDS = ['email', 'type'] as const;
 export function Waitlist() {
   const [state, sendWaitlist, isPending] = useActionState(submitWaitlist, null);
   const waitlistForm = useForm({
-    schema: waitlistSchema,
+    schema: WaitlistSchema,
   });
   const toast = useToastActions();
 
-  const handleSubmit: SubmitHandler<typeof waitlistSchema> = (values) => {
+  const handleSubmit: SubmitHandler<typeof WaitlistSchema> = (values) => {
     startTransition(() => sendWaitlist(values));
   };
 
@@ -43,9 +43,9 @@ export function Waitlist() {
       reset(waitlistForm);
       return;
     }
-    if (!state?.ok && state?.valErrors) {
+    if (!state?.ok && state?.errors) {
       for (const path of FORM_FIELDS) {
-        const errors = state.valErrors[path];
+        const errors = state.errors[path];
         if (errors) setErrors(waitlistForm, { path: [path], errors });
       }
     }

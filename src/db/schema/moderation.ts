@@ -2,10 +2,9 @@ import { sql } from 'drizzle-orm';
 import * as t from 'drizzle-orm/pg-core';
 import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
 
-import { tz } from '@/db/helpers';
-
+import { tz } from '../helpers';
 import { comment, post } from './feed';
-import { user } from './user';
+import { userProfile } from './user';
 
 export const reportStatusEnum = pgEnum('report_status', ['open', 'actioned', 'dismissed']);
 export const reportReasonEnum = pgEnum('report_reason', [
@@ -20,14 +19,18 @@ export const report = table(
   'report',
   {
     id: t.uuid('id').defaultRandom().primaryKey(),
-    reporterId: t.uuid('reporter_id').references(() => user.id, { onDelete: 'set null' }),
+    reporterId: t
+      .uuid('reporter_id')
+      .references(() => userProfile.userId, { onDelete: 'set null' }),
     postId: t.uuid('post_id').references(() => post.id, { onDelete: 'cascade' }),
     commentId: t.uuid('comment_id').references(() => comment.id, { onDelete: 'cascade' }),
     reason: reportReasonEnum().notNull(),
     details: t.text('details'),
     status: reportStatusEnum().notNull().default('open'),
     // FIX: nullable — a new report hasn't been resolved by anyone yet
-    resolvedBy: t.uuid('resolved_by').references(() => user.id, { onDelete: 'set null' }),
+    resolvedBy: t
+      .uuid('resolved_by')
+      .references(() => userProfile.userId, { onDelete: 'set null' }),
     resolvedAt: t.timestamp('resolved_at', tz),
     resolutionNote: t.text('resolution_note'),
     createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
@@ -50,7 +53,7 @@ export const moderationLog = table(
   'moderation_log',
   {
     id: t.bigserial('id', { mode: 'number' }).primaryKey(),
-    actorId: t.uuid('actor_id').references(() => user.id, { onDelete: 'set null' }),
+    actorId: t.uuid('actor_id').references(() => userProfile.userId, { onDelete: 'set null' }),
     action: t.varchar('action', { length: 40 }).notNull(),
     targetType: t.varchar('target_type', { length: 20 }).notNull(),
     targetId: t.uuid('target_id').notNull(),

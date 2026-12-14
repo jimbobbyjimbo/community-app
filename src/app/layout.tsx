@@ -1,11 +1,8 @@
-import { ClerkProvider } from '@clerk/nextjs';
-
 import '@/styles/app.css';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
-import { Navbar } from '@/components/global/navigation/navbar';
 import { ToastProvider } from '@/lib/providers/toast-provider';
 
 export const metadata: Metadata = {
@@ -38,15 +35,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`h-full antialiased ${sourceSans.variable} ${recursive.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
-      <body className="flex bg-linear-to-br from-teal-800 to-blue-950 font-sans text-zinc-800 dark:text-zinc-200">
-        <ClerkProvider waitlistUrl="/">
-          <ToastProvider>
-            <div className="isolate h-screen w-full overflow-hidden">
-              <Navbar />
-              <main className="h-full">{children}</main>
+      <body className="font-sans text-zinc-800 dark:text-zinc-200">
+        <ToastProvider>
+          <div className="isolate">
+            <div className="h-screen w-full bg-linear-to-br from-teal-800 to-blue-950">
+              {children}
             </div>
-          </ToastProvider>
-        </ClerkProvider>
+          </div>
+        </ToastProvider>
       </body>
     </html>
   );

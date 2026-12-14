@@ -7,24 +7,15 @@ export default function Home() {
   return (
     <ContainerStd className="flex h-full flex-col items-center justify-center overflow-y-auto">
       <div className="mx-auto w-full max-w-2xl space-y-6 rounded-lg border-2 border-white/30 bg-black/5 p-4 shadow-xl/50 md:p-6 lg:space-y-8 lg:p-12">
-        <div className="flex flex-col items-center gap-6 md:flex-row lg:justify-center">
-          <div className="w-30 md:w-40">
-            <Image
-              src="/brand/full-logo.svg"
-              alt="The Plankton Project logo"
-              height={320}
-              width={282}
-              loading="eager"
-              className="object-contain"
-              style={{ height: 'auto', width: 'auto' }}
-            />
-          </div>
-          <div className="flex flex-col items-center md:items-start">
-            <h1 className="font-headline text-2xl font-bold text-white md:text-3xl lg:text-4xl">
-              The Plankton Project
-            </h1>
-            <h2 className="font-headline text-6xl font-black text-sky-400">Community</h2>
-          </div>
+        <div className="h-24">
+          <Image
+            src="/brand/ppc-white-txt-logo.svg"
+            alt="The Plankton Project Community"
+            height={96}
+            width={504}
+            loading="eager"
+            className="mx-auto"
+          />
         </div>
         <div className="space-y-4 px-4">
           <h3 className="text-center text-4xl font-black text-yellow-400 lg:text-6xl">

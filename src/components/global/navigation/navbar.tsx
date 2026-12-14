@@ -9,7 +9,7 @@ import { MobileNav } from './mobile-nav';
 
 export function Navbar() {
   return (
-    <header className="fixed w-full flex-0 border-b border-white/30 bg-black/5 shadow-lg/20">
+    <header className="sticky top-0 border-b border-white/30 bg-black/5 shadow-lg/20">
       <ContainerStd>
         <nav aria-label="Global" className="flex w-full items-center justify-start py-2 lg:py-4">
           <div className="flex flex-1 lg:flex-none">
