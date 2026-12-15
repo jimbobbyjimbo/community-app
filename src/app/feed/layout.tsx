@@ -2,11 +2,12 @@ import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 
 import {
-  DesktopSidebar,
-  DesktopSidebarLoading,
-  MobileProfile,
-  MobileProfileLoading,
-  MobileSidebar,
+  DesktopFrame,
+  DesktopLoading,
+  MobileFrame,
+  MobileLoading,
+  StreamDesktop,
+  StreamMobile,
 } from '@/components/feed/sidebar';
 import { Theme } from '@/components/feed/theme';
 import { getUserPrefs, getUserProfile } from '@/data/user-profile';
@@ -26,13 +27,16 @@ export default async function FeedLayout({ children }: { children: ReactNode }) 
       <Theme colour={initialPrefs.colourScheme}>
         <div className="relative flex h-full flex-col justify-between">
           <div className="flex h-full flex-col lg:flex-row">
-            <MobileSidebar />
-            <Suspense fallback={<MobileProfileLoading />}>
-              <MobileProfile avatarSrc={user.avatarSrc} />
-            </Suspense>
-            <Suspense fallback={<DesktopSidebarLoading />}>
-              <DesktopSidebar user={user} />
-            </Suspense>
+            <MobileFrame>
+              <Suspense fallback={<MobileLoading />}>
+                <StreamMobile avatarSrc={user.avatarSrc} />
+              </Suspense>
+            </MobileFrame>
+            <DesktopFrame>
+              <Suspense fallback={<DesktopLoading />}>
+                <StreamDesktop user={user} />
+              </Suspense>
+            </DesktopFrame>
             {children}
           </div>
           <div>Replace with footer</div>
