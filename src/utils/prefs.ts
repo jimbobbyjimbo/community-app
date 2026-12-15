@@ -51,3 +51,12 @@ export function reducePrefs(state: UserPrefs, action: PrefAction): UserPrefs {
       return { ...state, muted: false, mutedUntil: null };
   }
 }
+
+export const DEFAULT_WO_SIDEBAR: Omit<UserPrefs, 'sidebar'> = {
+  colourScheme: 'slate',
+  themeMode: 'system',
+  motionPref: 'system',
+  fontSize: 'regular',
+  muted: false,
+  mutedUntil: null,
+};

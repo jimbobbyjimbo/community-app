@@ -1,93 +1,12 @@
-'use client';
-
-import { Dialog } from '@base-ui/react';
-import { cx } from 'classix';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
-import { Bars, XMark } from '@/components/icons';
-import { NAVIGATION } from '@/utils/nav-list';
+import { getUserProfile } from '@/data/user-profile';
 
-const sidebarDialog = Dialog.createHandle();
-
-export function MobileSidebar() {
-  const pathname = usePathname();
-  return (
-    <Dialog.Root handle={sidebarDialog}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="ios26 fixed inset-0 bg-black/50 transition-opacity duration-300 ease-linear data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-0 flex w-full flex-1 transform transition duration-300 ease-in-out data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
-          <div className="relative flex grow flex-col gap-y-5 overflow-y-auto bg-zinc-50 px-6 pb-2 dark:bg-zinc-900 dark:before:pointer-events-none dark:before:absolute dark:before:inset-0">
-            <div className="relative flex h-24 shrink-0 items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Image
-                  alt="The Plankton Project"
-                  src="/brand/full-logo.svg"
-                  height={36}
-                  width={32}
-                  className="h-9 w-8"
-                  loading="eager"
-                />
-                <h1 className="font-headline font-extrabold text-zinc-900 dark:text-white">
-                  Community
-                </h1>
-              </div>
-              <Dialog.Close className="-m-2 rounded-full p-2 outline-1 outline-zinc-200">
-                <XMark ariaHidden={true} className="size-3 text-zinc-800" />
-              </Dialog.Close>
-            </div>
-            <nav className="flex flex-1 flex-col">
-              <div className="flex flex-1 flex-col gap-y-7">
-                <ul className="space-y-4">
-                  {NAVIGATION.map((item) => (
-                    <li key={item.href}>
-                      <Dialog.Close className="w-full">
-                        <Link
-                          href={item.href}
-                          aria-disabled={pathname === item.href}
-                          className={cx(
-                            'group flex items-center justify-start gap-x-1 rounded-sm bg-transparent p-1 text-sm/6 font-medium transition-all duration-200 ease-in-out',
-                            pathname === item.href
-                              ? 'cursor-default text-zinc-950 dark:text-white'
-                              : 'text-zinc-600 hover:bg-zinc-300 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white',
-                          )}
-                        >
-                          <div className="flex h-5 w-5 items-center justify-center">
-                            <item.icon
-                              ariaHidden={true}
-                              className={cx(
-                                'size-4 shrink-0',
-                                pathname === item.href
-                                  ? 'text-zinc-950 dark:text-white'
-                                  : 'text-zinc-600 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-white',
-                              )}
-                            />
-                          </div>
-                          {item.name}
-                        </Link>
-                      </Dialog.Close>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </nav>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
-
-export function StreamMobile({ avatarSrc }: { avatarSrc: string | null }) {
+export async function StreamMobileAvatar() {
+  const { avatarSrc } = await getUserProfile();
   return (
     <div className="relative flex h-8 w-full shrink-0 items-center justify-between">
-      <div className="flex items-center gap-2">
-        <Dialog.Trigger handle={sidebarDialog}>
-          <Bars ariaHidden={true} className="size-6 text-white" />
-        </Dialog.Trigger>
-        <span className="flex-1 text-sm/6 font-semibold text-white">Dashboard</span>
-      </div>
       <Link href="account">
         <span className="sr-only">Your account</span>
         <Image

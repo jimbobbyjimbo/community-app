@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers';
 
+import { updateUserPrefs } from '@/data/revalidations';
 import { db } from '@/db/drizzle';
 import { userPreferences } from '@/db/schema';
 import { requireUserId } from '@/lib/auth/guards';
@@ -52,6 +53,8 @@ export async function updatePrefs(action: PrefAction): Promise<Result> {
     .insert(userPreferences)
     .values({ userId, ...patch })
     .onConflictDoUpdate({ target: userPreferences.userId, set: patch });
+
+  updateUserPrefs().catch(console.error);
 
   return { ok: true };
 }

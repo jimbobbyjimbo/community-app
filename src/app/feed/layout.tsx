@@ -1,45 +1,45 @@
-import { notFound } from 'next/navigation';
+export const instant = false;
+
 import { Suspense, type ReactNode } from 'react';
 
+import { Footer } from '@/components/feed/footer';
+import { MainFrame } from '@/components/feed/main/frame';
 import {
+  DesktopAvatarLoading,
   DesktopFrame,
-  DesktopLoading,
+  MobileAvatarLoading,
   MobileFrame,
-  MobileLoading,
-  StreamDesktop,
-  StreamMobile,
+  StreamDesktopAvatar,
+  StreamMobileAvatar,
 } from '@/components/feed/sidebar';
 import { Theme } from '@/components/feed/theme';
-import { getUserPrefs, getUserProfile } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-profile';
 import { UserProvider } from '@/lib/providers/user-provider';
 
-export const dynamic = 'force-dynamic';
-
 export default async function FeedLayout({ children }: { children: ReactNode }) {
-  const user = await getUserProfile();
-
-  if (!user) return notFound();
-
   const initialPrefs = await getUserPrefs();
 
   return (
     <UserProvider initialPrefs={initialPrefs}>
       <Theme colour={initialPrefs.colourScheme}>
-        <div className="relative flex h-full flex-col justify-between">
-          <div className="flex h-full flex-col lg:flex-row">
-            <MobileFrame>
-              <Suspense fallback={<MobileLoading />}>
-                <StreamMobile avatarSrc={user.avatarSrc} />
-              </Suspense>
-            </MobileFrame>
+        <div className="flex h-dvh flex-col gap-2 p-2 text-zinc-100 md:p-6 lg:gap-4 lg:p-8">
+          <MobileFrame>
+            <Suspense fallback={<MobileAvatarLoading />}>
+              <StreamMobileAvatar />
+            </Suspense>
+          </MobileFrame>
+
+          <div className="flex min-h-0 flex-1 gap-2 lg:gap-4">
             <DesktopFrame>
-              <Suspense fallback={<DesktopLoading />}>
-                <StreamDesktop user={user} />
+              <Suspense fallback={<DesktopAvatarLoading />}>
+                <StreamDesktopAvatar fullSidebar={initialPrefs.sidebar === 'wide'} />
               </Suspense>
             </DesktopFrame>
-            {children}
+
+            <MainFrame>{children}</MainFrame>
           </div>
-          <div>Replace with footer</div>
+
+          <Footer />
         </div>
       </Theme>
     </UserProvider>
