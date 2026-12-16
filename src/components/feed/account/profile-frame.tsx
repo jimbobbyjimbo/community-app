@@ -3,9 +3,9 @@ import { cacheTag } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { newProfile, updateProfile } from '@/actions/auth/user-profile';
-import { ProfileForm } from '@/components/feed/account/profile-form';
+import { AccountToggle, Preferences, ProfileForm, Security } from '@/components/feed/account';
 import { getUserPrefs, getUserProfile, type ExtUserProfile } from '@/data/user-profile';
-import { ColourTab } from '@/utils/colours';
+import { getColour } from '@/utils/colours';
 import type { UserPrefs } from '@/utils/prefs';
 
 async function getProfile(user: ExtUserProfile) {
@@ -20,7 +20,7 @@ async function getColourScheme(prefs: UserPrefs) {
   return prefs.colourScheme;
 }
 
-export async function ProfileFrame() {
+export async function ProfileFrame({ option }: { option: string }) {
   const user = await getUserProfile();
 
   if (!user) return notFound();
@@ -30,14 +30,21 @@ export async function ProfileFrame() {
   const prefs = await getUserPrefs();
   const colourScheme = await getColourScheme(prefs);
 
-  const { text, tab } = ColourTab(colourScheme);
+  const { text, tab } = getColour(colourScheme);
 
   const handleSubmitProfile = userData.userId ? updateProfile : newProfile;
 
   return (
     <div className="mx-auto w-full max-w-3xl p-2 md:p-4 lg:p-8">
-      <h1 className={cx('font-headline text-4xl font-black lg:text-5xl', text)}>Your Account</h1>
-      <ProfileForm submitAction={handleSubmitProfile} user={userData} tab={tab} />
+      <div className="space-y-4 lg:space-y-6">
+        <h1 className={cx('font-headline text-4xl font-black lg:text-5xl', text)}>Your Account</h1>
+        <AccountToggle />
+        {option === 'profile' && (
+          <ProfileForm submitAction={handleSubmitProfile} user={userData} tab={tab} />
+        )}
+        {option === 'preferences' && <Preferences />}
+        {option === 'security' && <Security />}
+      </div>
     </div>
   );
 }

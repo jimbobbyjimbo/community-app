@@ -73,7 +73,7 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
       aria-labelledby="form-title"
       aria-describedby="form-description"
     >
-      <div className="mt-4 space-y-6 lg:mt-8 lg:space-y-8">
+      <div className="space-y-6 lg:space-y-8">
         <div className="space-y-2">
           <h2 id="form-title" className="text-2xl font-semibold lg:text-3xl">
             {user && user.userId ? 'Edit your profile' : 'Create your profile'}

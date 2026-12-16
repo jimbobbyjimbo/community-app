@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 
 import { AngleLeft } from '@/components/icons';
 import { usePrefs } from '@/lib/providers/user-provider';
-import { ColourTab } from '@/utils/colours';
+import { getColour } from '@/utils/colours';
 import { NAVIGATION } from '@/utils/nav-list';
 
 export function DesktopFrame({ children }: { children: React.ReactNode }) {
@@ -15,7 +15,7 @@ export function DesktopFrame({ children }: { children: React.ReactNode }) {
   const { sidebar, set, colourScheme } = usePrefs();
 
   const fullSidebar = sidebar === 'wide';
-  const { tab, text } = ColourTab(colourScheme);
+  const { tab, text } = getColour(colourScheme);
   return (
     <aside className="hidden h-full shrink-0 flex-col items-center justify-between rounded-lg border-2 border-white/60 bg-black/10 shadow-lg/50 lg:flex">
       <div className="relative">
