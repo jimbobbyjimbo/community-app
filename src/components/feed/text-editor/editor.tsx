@@ -10,7 +10,7 @@ import { $createMentionNode, EditorExtension } from '@/lib/editor/extensions';
 import { searchTags, searchUsers } from '@/lib/editor/suggestions';
 import { useLinkPreview } from '@/lib/hooks/editor-hooks';
 
-import { LinkCardPreview } from './link-card';
+import { LinkCardLoading, LinkCardPreview } from './link-card';
 import { FirstLinkPlugin, TypeaheadPlugin } from './plugins';
 import { Uploads } from './uploads';
 
@@ -21,7 +21,7 @@ type EditorProps = {
 
 export function Editor({ initialContent, action }: EditorProps) {
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
-  const { preview, dismissed, dismiss } = useLinkPreview(linkUrl);
+  const { fetching, preview, dismissed, dismiss } = useLinkPreview(linkUrl);
 
   const extension = useMemo(
     () =>
@@ -36,16 +36,16 @@ export function Editor({ initialContent, action }: EditorProps) {
   );
 
   return (
-    <div className="-mt-2 mb-1 w-full flex-1 sm:mb-6">
+    <div className="w-full flex-1">
       <LexicalExtensionComposer extension={extension} contentEditable={null}>
-        <div className="relative rounded-lg bg-zinc-50 outline-1 -outline-offset-1 outline-blue-100 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-indigo-500 sm:mx-0 sm:shadow-xl/10 dark:bg-zinc-950 dark:shadow-none dark:outline-zinc-600 dark:focus-within:outline-indigo-400">
+        <div className="relative rounded-md focus-within:outline-1 focus-within:-outline-offset-3 focus-within:outline-indigo-400 sm:mx-0">
           <div className="relative">
             <ContentEditable
               className="block min-h-18 w-full resize-none bg-transparent px-3 py-1.5 text-sm focus:outline-none sm:min-h-20 sm:text-base xl:px-4 xl:py-2"
               aria-label="Share your thoughts"
               aria-placeholder="Share your thoughts…"
               placeholder={
-                <div className="pointer-events-none absolute top-2 left-3 font-serif text-sm text-zinc-500 select-none sm:text-base/relaxed xl:top-3 xl:left-4">
+                <div className="pointer-events-none absolute top-1.5 left-3 font-serif text-sm text-white/15 select-none sm:text-base/relaxed xl:top-2 xl:left-4">
                   Share your thoughts…
                 </div>
               }
@@ -64,6 +64,7 @@ export function Editor({ initialContent, action }: EditorProps) {
           />
           <FirstLinkPlugin onChangeAction={setLinkUrl} />
 
+          {fetching && <LinkCardLoading />}
           {preview && !dismissed && <LinkCardPreview preview={preview} onDismissAction={dismiss} />}
 
           <div aria-hidden="true" className="py-2">

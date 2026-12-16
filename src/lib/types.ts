@@ -21,6 +21,17 @@ export type FolderType = 'avatars' | 'links' | 'images' | 'videos' | 'documents'
 /* J ------------------------------------------------------------------------------------------ J */
 /* K ------------------------------------------------------------------------------------------ K */
 /* L ------------------------------------------------------------------------------------------ L */
+export type LexNode = {
+  type: string;
+  text?: string;
+  format?: number | string; // number on text nodes, alignment string on elements
+  tag?: string;
+  url?: string;
+  userId?: string;
+  username?: string;
+  children?: LexNode[];
+};
+
 export type LexicalJSON = {
   type?: string;
   text?: string;

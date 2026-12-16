@@ -15,13 +15,13 @@ export function Uploads() {
 
   return (
     <Popover.Root>
-      <Popover.Trigger className="-m-1 flex size-4 items-center justify-center rounded-full text-zinc-600 focus-within:outline-2 focus-within:outline-indigo-500 hover:text-zinc-900 md:size-8 dark:text-zinc-300 dark:hover:text-white">
+      <Popover.Trigger className="-m-1 flex size-4 items-center justify-center rounded-full text-white/60 focus-within:outline-2 focus-within:outline-indigo-500 hover:text-white md:size-8">
         <Paperclip aria-hidden="true" className="size-4 md:size-6" />
         <span className="sr-only">Attach a file</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner side="top" sideOffset={-3}>
-          <Popover.Popup className="relative rounded-sm border border-white bg-white p-2 shadow-md transition-all duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:border-zinc-700 dark:bg-zinc-800 dark:shadow-none">
+        <Popover.Positioner side="right" sideOffset={3}>
+          <Popover.Popup className="relative rounded-sm border border-white/80 bg-white/15 p-2 text-white/80 shadow-md transition-all duration-150 ease-out hover:text-white data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:shadow-none">
             <div className="flex items-center justify-center gap-x-4">
               <button
                 type="button"

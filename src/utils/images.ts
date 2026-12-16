@@ -1,11 +1,12 @@
 export function assetUrl(key: string | null) {
-  const URL = process.env.NEON_ENDPOINT_URL_S3;
+  if (!key) return null;
+  const S3_ENDPOINT = process.env.NEXT_PUBLIC_ASSET_BASE_URL!;
 
-  if (!URL) {
-    console.log('Missing NEON_ENDPOINT_URL_S3');
+  if (!S3_ENDPOINT) {
+    console.log('Missing NEXT_PUBLIC_ASSET_BASE_URL');
     return null;
   }
 
-  if (!key) return null;
-  return `${URL}/assets/${key}`;
+  const url = S3_ENDPOINT + '/assets/' + key;
+  return url;
 }

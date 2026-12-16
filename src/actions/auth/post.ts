@@ -6,16 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { getOpenGraph } from '@/actions/auth/feed';
 import { storeLinkImage } from '@/data/storage/image';
 import { db, dbp } from '@/db/drizzle';
-import {
-  comment,
-  commentHashtag,
-  commentMentions,
-  hashtag,
-  post,
-  postHashtag,
-  postMentions,
-  userProfile,
-} from '@/db/schema';
+import { hashtag, post, postHashtag, postMentions, userProfile } from '@/db/schema';
 import { requirePostId, requireUserId } from '@/lib/auth/guards';
 import { publicFiles } from '@/lib/clients/media';
 import { parseEditorState } from '@/lib/definitions/editor';
@@ -43,7 +34,7 @@ function extractEntities(state: LexicalJSON) {
   return { userIds: [...userIds], tags: [...tags], firstUrl };
 }
 
-async function parseContent(serialized: string) {
+export async function parseContent(serialized: string) {
   const content = parseEditorState(serialized);
   const { userIds, tags, firstUrl } = extractEntities(content);
   // Never trust client-supplied IDs: keep only mentions of real profiles.
@@ -81,7 +72,7 @@ async function withImageCleanup<T>(image: { key: string } | null, write: () => P
   }
 }
 
-async function upsertHashtags(tx: Tx, tags: string[]) {
+export async function upsertHashtags(tx: Tx, tags: string[]) {
   if (!tags.length) return [];
   await tx
     .insert(hashtag)
@@ -172,36 +163,4 @@ export async function publishPost(postId: string, serialized: string, withLinkCa
 export async function updatePost(postId: string, serialized: string, withLinkCard: boolean) {
   await saveDraft(postId, serialized, withLinkCard, false);
   revalidatePath('/drafts');
-}
-
-export async function createComment(postId: string, serialized: string) {
-  await requirePostId(postId);
-  const authorId = await requireUserId();
-  const { content, tags, mentionIds } = await parseContent(serialized);
-
-  // NB: interactive transactions need the WebSocket (neon-serverless) driver, not neon-http.
-  await dbp.transaction(async (tx) => {
-    const [target] = await tx
-      .select({ id: post.id })
-      .from(post)
-      .where(and(eq(post.id, postId), eq(post.status, 'published')))
-      .for('share');
-
-    if (!target) throw new Error('Post does not exist');
-
-    const [created] = await tx
-      .insert(comment)
-      .values({ postId, authorId, content })
-      .returning({ id: comment.id });
-    const commentId = created.id;
-
-    const tagIds = await upsertHashtags(tx, tags);
-    if (tagIds.length)
-      await tx.insert(commentHashtag).values(tagIds.map((hashtagId) => ({ hashtagId, commentId })));
-    if (mentionIds.length)
-      await tx.insert(commentMentions).values(mentionIds.map((userId) => ({ userId, commentId })));
-  });
-
-  // Later: notify mentionIds.filter((id) => id !== authorId), after the commit.
-  revalidatePath('/feed');
 }

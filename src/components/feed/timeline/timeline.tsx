@@ -1,8 +1,9 @@
+// components/feed/timeline.tsx
 'use client';
-
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { loadMorePosts } from '@/actions/auth/feed';
+import { Postcard } from '@/components/feed/timeline/postcard';
 import type { FeedPost } from '@/data/feed/posts';
 
 export function Timeline({
@@ -55,10 +56,12 @@ export function Timeline({
   }
 
   return (
-    <div className="w-full self-start">
-      <ul className="pb-30 md:pb-0">
+    <div className="h-full w-full self-start">
+      <ul className="mt-2 space-y-2 lg:mt-4 lg:space-y-4">
         {posts.map((p) => (
-          <li key={p.id}>{/* <Postcard post={p} /> */}</li>
+          <li key={p.id}>
+            <Postcard post={p} />
+          </li>
         ))}
       </ul>
       {cursor && <div ref={sentinel} aria-hidden="true" />}

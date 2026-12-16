@@ -6,6 +6,7 @@ import { getOpenGraph } from '@/actions/auth/feed';
 export type LinkPreview = NonNullable<Awaited<ReturnType<typeof getOpenGraph>>>;
 
 export function useLinkPreview(url: string | null, delay = 600) {
+  const [fetching, setFetching] = useState<boolean>(false);
   const [result, setResult] = useState<{ url: string; data: LinkPreview | null } | null>(null);
   const [dismissedUrl, setDismissedUrl] = useState<string | null>(null);
 
@@ -15,8 +16,10 @@ export function useLinkPreview(url: string | null, delay = 600) {
     if (!url || dismissed) return;
     let stale = false;
     const t = setTimeout(async () => {
+      setFetching(true);
       const data = await getOpenGraph(url).catch(() => null);
       if (!stale) setResult({ url, data });
+      setFetching(false);
     }, delay);
     return () => {
       stale = true;
@@ -28,5 +31,5 @@ export function useLinkPreview(url: string | null, delay = 600) {
   // If the link is deleted or changed, the old result no longer matches.
   const preview = !dismissed && result?.url === url ? result.data : null;
 
-  return { preview, dismissed, dismiss: () => setDismissedUrl(url) };
+  return { fetching, preview, dismissed, dismiss: () => setDismissedUrl(url) };
 }

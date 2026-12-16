@@ -35,7 +35,7 @@ const richInputTheme = {
   hashtag: 'rounded-sm bg-teal-100 px-1 text-teal-900 dark:bg-teal-200 dark:text-teal-950',
   mention:
     'rounded-sm bg-blue-100 px-1 font-semibold text-blue-900 dark:bg-blue-800 dark:text-white',
-  paragraph: 'm-0 font-serif text-slate-800 dark:text-slate-200',
+  paragraph: 'm-0 font-serif text-white',
   text: {
     bold: 'font-bold',
     italic: 'italic',

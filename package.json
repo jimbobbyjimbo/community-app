@@ -29,7 +29,7 @@
     "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^1.0.0-rc.5-ab785fc",
-    "emoji-picker-react": "^5.1.5",
+    "emoji-picker-react": "^5.1.6",
     "files-sdk": "^3.2.2",
     "lexical": "^0.54.0",
     "next": "^16.5.1",

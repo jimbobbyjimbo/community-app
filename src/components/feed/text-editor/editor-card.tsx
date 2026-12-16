@@ -1,32 +1,35 @@
 'use client';
 
+import cx from 'classix';
 import { useState } from 'react';
 
 import { MessageDots, XMark } from '@/components/icons';
+import { getColour, type Colour } from '@/utils/colours';
 
 import { PostButton, SaveButton } from './buttons';
 import { Editor } from './editor';
 
-export function EditorCard() {
+export function EditorCard({ colour }: { colour: Colour }) {
   const [showEditor, setShowEditor] = useState<boolean>(true);
+  const { gradient, button } = getColour(colour);
   if (showEditor) {
     return (
-      <div className="fixed bottom-0 mx-auto w-full max-w-5xl">
-        <div className="absolute top-0 right-4 z-10 sm:right-2">
+      <div className={cx('relative rounded-lg border border-white/60 bg-linear-to-br', gradient)}>
+        <div className="absolute top-2 right-2 z-10">
           <button
             type="button"
             onClick={() => setShowEditor(false)}
-            className="flex size-5 items-center justify-center rounded-full bg-zinc-50 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+            className="flex size-3.5 items-center justify-center rounded-full border border-white text-white md:size-4"
           >
             <span className="sr-only">Close editor</span>
-            <XMark ariaHidden className="size-3" />
+            <XMark ariaHidden className="size-2.5 md:size-3" />
           </button>
         </div>
         <Editor
           action={({ withLinkCard }) => (
             <>
-              <SaveButton withLinkCard={withLinkCard} />
-              <PostButton withLinkCard={withLinkCard} />
+              <SaveButton withLinkCard={withLinkCard} colour={colour} />
+              <PostButton withLinkCard={withLinkCard} colour={colour} />
             </>
           )}
         />
@@ -34,11 +37,14 @@ export function EditorCard() {
     );
   } else {
     return (
-      <div className="fixed bottom-2 left-2 mx-auto w-full max-w-5xl md:bottom-6 md:left-auto">
+      <div className="fixed bottom-12 left-4 mx-auto w-full max-w-3xl md:bottom-16 md:left-8 lg:bottom-24 lg:left-50">
         <button
           type="button"
           onClick={() => setShowEditor(true)}
-          className="flex size-12 items-center justify-center rounded-full bg-zinc-50 text-zinc-700 shadow-xl dark:bg-zinc-900 dark:text-zinc-50"
+          className={cx(
+            'flex size-12 items-center justify-center rounded-full shadow-xl transition-colors duration-200 ease-out',
+            button,
+          )}
         >
           <span className="sr-only">Close editor</span>
           <MessageDots ariaHidden className="size-6" />

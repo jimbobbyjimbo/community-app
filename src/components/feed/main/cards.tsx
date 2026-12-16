@@ -6,7 +6,7 @@ export function Card({
   children: ReactNode;
 }>) {
   return (
-    <div className="relative rounded-md bg-white p-4 shadow-xl md:p-6 lg:rounded-xl lg:p-8 dark:bg-zinc-800 dark:shadow-none dark:outline dark:outline-offset-0 dark:outline-white/10">
+    <div className="relative rounded-md bg-white/15 p-4 md:p-6 lg:rounded-xl lg:p-8">
       {children}
     </div>
   );
@@ -17,9 +17,5 @@ export function MediumCard({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return (
-    <div className="relative rounded bg-white p-2 shadow-md md:p-3 lg:rounded-md dark:bg-zinc-800 dark:shadow-none dark:outline dark:outline-offset-0 dark:outline-white/10">
-      {children}
-    </div>
-  );
+  return <div className="relative rounded bg-white/15 p-2 md:p-3 lg:rounded-md">{children}</div>;
 }
