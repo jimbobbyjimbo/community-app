@@ -5,6 +5,8 @@ export const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 export const documentSizeError = 'Document must be under 20MB.';
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const imageSizeError = 'Image must be under 10MB.';
+export const LINK_MAX_BYTES = 5 * 1024 * 1024;
+export const linkSizeError = 'Link image must be under 5MB.';
 export const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
 export const videoSizeError = 'Video must be under 200MB.';
 

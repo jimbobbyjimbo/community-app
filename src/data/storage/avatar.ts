@@ -2,7 +2,7 @@ import 'server-only';
 import sharp from 'sharp';
 
 import { publicFiles } from '@/lib/clients/media';
-import type { UploadResult } from '@/lib/types';
+import type { Author, UploadResult } from '@/lib/types';
 import { AVATAR_MAX_BYTES, IMAGE_FORMATS, avatarSizeError, imageFormatError } from '@/utils/files';
 
 export async function processAvatar(
@@ -52,3 +52,18 @@ export function avatarUrl(key: string | null) {
   if (!key) return null;
   return `${URL}/assets/${key}`;
 }
+
+export function avatar(author: Author) {
+  if (author.avatarSmallKey) return avatarUrl(author.avatarSmallKey);
+  if (author.avatarKey) return avatarUrl(author.avatarKey);
+  return '/default-avatar.png';
+}
+
+export const authorColumns = {
+  userId: true,
+  username: true,
+  avatarKey: true,
+  avatarSmallKey: true,
+  role: true,
+  expertTitle: true,
+} as const;
