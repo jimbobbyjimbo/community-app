@@ -35,13 +35,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`h-full antialiased ${sourceSans.variable} ${recursive.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
-      <body className="font-sans text-zinc-800 dark:text-zinc-200">
+      <body className="font-sans">
         <ToastProvider>
-          <div className="isolate">
-            <div className="h-screen w-full bg-linear-to-br from-teal-800 to-blue-950">
-              {children}
-            </div>
-          </div>
+          <div className="isolate">{children}</div>
         </ToastProvider>
       </body>
     </html>

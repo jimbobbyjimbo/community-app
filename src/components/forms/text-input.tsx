@@ -29,7 +29,7 @@ export function TextInput({ type, input, label, errors, ...props }: TextInputPro
         type={type}
         required={required}
         value={value ?? ''}
-        className="block w-full rounded-md px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-teal-500 placeholder:text-teal-600 focus:outline-2 focus:-outline-offset-2 focus:outline-teal-300 sm:text-sm/6"
+        className="block w-full rounded-md px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/60 placeholder:text-white/40 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
       />
       <Field.Error match={errors !== null} className="font-semibold text-red-400">
         {errors?.[0]}
