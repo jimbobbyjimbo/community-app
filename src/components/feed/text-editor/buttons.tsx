@@ -7,18 +7,12 @@ import { useTransition } from 'react';
 
 import { createComment } from '@/actions/auth/comments';
 import { createPost, publishPost, updatePost } from '@/actions/auth/post';
+import { MessageDots } from '@/components/icons';
 import { getColour, type Colour } from '@/utils/colours';
 
-type ButtonProps = {
-  withLinkCard: boolean;
-  colour?: Colour;
-};
-
-export function PostButton({ withLinkCard, colour }: ButtonProps) {
+export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; button: string }) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
-
-  const { button } = getColour(colour ?? 'slate');
 
   return (
     <button
@@ -49,7 +43,7 @@ export function PostButton({ withLinkCard, colour }: ButtonProps) {
   );
 }
 
-export function SaveButton({ withLinkCard }: ButtonProps) {
+export function SaveButton({ withLinkCard }: { withLinkCard: boolean }) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
 
@@ -165,6 +159,28 @@ export function PostDraftButton({
       )}
     >
       {pending ? 'Posting…' : 'Post'}
+    </button>
+  );
+}
+
+export function ShowEditorBttn({
+  button,
+  onClickAction,
+}: {
+  button: string;
+  onClickAction: (e: React.MouseEvent) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClickAction}
+      className={cx(
+        'flex size-12 items-center justify-center rounded-full shadow-xl transition-colors duration-200 ease-out',
+        button,
+      )}
+    >
+      <span className="sr-only">Close editor</span>
+      <MessageDots ariaHidden className="size-6" />
     </button>
   );
 }

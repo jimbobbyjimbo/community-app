@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { MediumCard } from '@/components/feed/main/cards';
+import { MediumCard } from '@/components/feed/cards';
 import { XMark } from '@/components/icons';
 import type { LinkPreview } from '@/lib/types';
 import { assetUrl } from '@/utils/images';
@@ -56,7 +56,15 @@ export function LinkCardPost({ preview }: { preview: LinkPreview }) {
           <div className="flex flex-col justify-center gap-2 sm:flex-row sm:items-center md:gap-4">
             {ogImage && (
               <div className="relative">
-                <Image src={ogImage} alt="" width={width} height={112} loading="lazy" />
+                <Image
+                  src={ogImage}
+                  alt=""
+                  width={width}
+                  height={112}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ height: '100%', width: 'auto' }}
+                />
               </div>
             )}
             <div className="relative space-y-2">

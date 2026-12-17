@@ -1,4 +1,5 @@
 import { formatDistanceToNow } from 'date-fns';
+import { io } from 'next/cache';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -18,9 +19,14 @@ function isPreview(preview: unknown): preview is LinkPreview {
   );
 }
 
+async function setDatePosted(date: Date) {
+  await io();
+  return formatDistanceToNow(date, { addSuffix: true });
+}
+
 export function Postcard({ post }: { post: FeedPost }) {
   if (!post || !post.author) return;
-  const postDate = formatDistanceToNow(post.createdAt, { addSuffix: true });
+  const postDate = setDatePosted(post.createdAt);
   return (
     <div className="relative space-y-2 rounded-md bg-zinc-50 px-4 py-2 lg:space-y-6 dark:bg-black/60">
       <div className="flex items-center justify-between">

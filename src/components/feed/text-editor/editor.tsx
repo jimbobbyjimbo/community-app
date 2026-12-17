@@ -38,7 +38,7 @@ export function Editor({ initialContent, action }: EditorProps) {
   return (
     <div className="w-full flex-1">
       <LexicalExtensionComposer extension={extension} contentEditable={null}>
-        <div className="relative rounded-md focus-within:outline-1 focus-within:-outline-offset-3 focus-within:outline-indigo-400 sm:mx-0">
+        <div className="relative rounded-md focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-indigo-400 sm:mx-0">
           <div className="relative">
             <ContentEditable
               className="block min-h-18 w-full resize-none bg-transparent px-3 py-1.5 text-sm focus:outline-none sm:min-h-20 sm:text-base xl:px-4 xl:py-2"

@@ -1,8 +1,11 @@
+'use server';
+
 import { add } from 'date-fns';
 import { eq } from 'drizzle-orm';
 
 import { db } from '@/db/drizzle';
 import { invitation, waitlistUser } from '@/db/schema';
+import { requireUserId } from '@/lib/auth/guards';
 import { createToken } from '@/lib/auth/tokens';
 import { resend } from '@/lib/clients/resend';
 
@@ -15,6 +18,7 @@ export async function sendInvitation(id: string) {
       ok: false,
       message: 'Environment variables missing.',
     };
+  const userId = await requireUserId();
   try {
     if (!id) return { ok: false, message: 'Missing the ID field.' };
 
@@ -58,7 +62,7 @@ export async function sendInvitation(id: string) {
         type: invitee.type,
         tokenHash,
         waitlistUserId: id,
-        invitedById: '' /* NEED TO ADD AUTH ID */,
+        invitedById: userId,
         expiresAt,
       })
       .returning({ id: invitation.id });

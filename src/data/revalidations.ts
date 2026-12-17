@@ -1,13 +1,13 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 export async function updateUserPrefs() {
   revalidatePath('/feed');
-  updateTag('user_prefs');
+  revalidateTag('user_prefs', 'max');
 }
 
 export async function updateUserProfile() {
   revalidatePath('/feed/account');
-  updateTag('user_profile');
+  revalidateTag('user_profile', 'max');
 }

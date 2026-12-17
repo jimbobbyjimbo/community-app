@@ -1,5 +1,6 @@
 'use server';
 
+import { cacheTag } from 'next/cache';
 import { cookies } from 'next/headers';
 
 import { avatarUrl } from '@/data/storage/avatar';
@@ -14,6 +15,8 @@ export interface ExtUserProfile extends UserProfile {
 }
 
 export async function getUserProfile(): Promise<ExtUserProfile> {
+  'use cache: private';
+  cacheTag('user_profile');
   const id = await requireUserId();
 
   const profile = await dbr.query.userProfile.findFirst({
@@ -23,6 +26,7 @@ export async function getUserProfile(): Promise<ExtUserProfile> {
   if (!profile)
     return {
       userId: id,
+      role: 'member',
       username: '',
       bio: null,
       region: null,
@@ -32,15 +36,18 @@ export async function getUserProfile(): Promise<ExtUserProfile> {
 
   return {
     userId: profile.userId,
+    role: profile.role,
     username: profile.username,
     bio: profile.bio,
     region: profile.region,
-    avatarKey: profile.avatarKey,
-    avatarSrc: avatarUrl(profile.avatarKey),
+    avatarKey: profile.avatarSmallKey,
+    avatarSrc: avatarUrl(profile.avatarSmallKey),
   };
 }
 
 export async function getUserPrefs(): Promise<UserPrefs> {
+  'use cache: private';
+  cacheTag('user_prefs');
   const userId = await requireUserId();
 
   const prefs = await dbr.query.userPreferences.findFirst({
@@ -60,4 +67,15 @@ export async function getUserPrefs(): Promise<UserPrefs> {
     sidebar: sidebar === 'narrow' ? sidebar : 'wide',
     ...prefs,
   };
+}
+
+export async function checkAdminRole(): Promise<boolean> {
+  const id = await requireUserId();
+
+  const profile = await dbr.query.userProfile.findFirst({
+    where: { userId: id },
+    columns: { role: true },
+  });
+
+  return profile?.role === 'admin';
 }
