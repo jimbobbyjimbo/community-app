@@ -58,7 +58,7 @@ export function Waitlist() {
   }, [state, waitlistForm, toast]);
 
   return (
-    <Form of={waitlistForm} onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <Form of={waitlistForm} onSubmit={handleSubmit} className="flex flex-col gap-2 md:gap-4">
       <Field of={waitlistForm} path={['email']}>
         {(field) => (
           <TextInput

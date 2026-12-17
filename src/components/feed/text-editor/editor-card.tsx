@@ -1,0 +1,41 @@
+'use client';
+
+import cx from 'classix';
+
+import { XMark } from '@/components/icons';
+
+import { PostButton, SaveButton } from './buttons';
+import { Editor } from './editor';
+
+export function EditorCard({
+  gradient,
+  button,
+  onClickAction,
+}: {
+  gradient: string;
+  button: string;
+  onClickAction: (e: React.MouseEvent) => void;
+}) {
+  return (
+    <div className={cx('flex w-full rounded-lg border border-white/60 bg-linear-to-br', gradient)}>
+      <div className="absolute top-2 right-2 z-10">
+        <button
+          type="button"
+          onClick={onClickAction}
+          className="flex size-3.5 items-center justify-center rounded-full border border-white text-white md:size-4"
+        >
+          <span className="sr-only">Close editor</span>
+          <XMark ariaHidden className="size-2.5 md:size-3" />
+        </button>
+      </div>
+      <Editor
+        action={({ withLinkCard }) => (
+          <>
+            <SaveButton withLinkCard={withLinkCard} />
+            <PostButton withLinkCard={withLinkCard} button={button} />
+          </>
+        )}
+      />
+    </div>
+  );
+}

@@ -1,9 +1,20 @@
 import 'server-only';
 import sharp from 'sharp';
 
+import { readCapped, safeFetch } from '@/lib/auth/safe-fetch';
 import { publicFiles } from '@/lib/clients/media';
 import type { FolderType, UploadResult } from '@/lib/types';
-import { IMAGE_FORMATS, IMAGE_MAX_BYTES, imageFormatError, imageSizeError } from '@/utils/files';
+import {
+  IMAGE_FORMATS,
+  IMAGE_MAX_BYTES,
+  LINK_MAX_BYTES,
+  imageFormatError,
+  imageSizeError,
+} from '@/utils/files';
+
+const opts = { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' };
+
+export type LinkImage = { key: string; layout: 'large' | 'compact' };
 
 export async function processImage(
   file: FormDataEntryValue | null,
@@ -51,14 +62,30 @@ export async function processImage(
   return { ok: true, key, small };
 }
 
-export function assetUrl(key: string | null) {
-  const URL = process.env.NEON_ENDPOINT_URL_S3;
+export async function storeLinkImage(src: string): Promise<LinkImage | null> {
+  try {
+    const fetched = await safeFetch(src, 'image/*');
+    if (!fetched?.res.headers.get('content-type')?.startsWith('image/')) return null;
 
-  if (!URL) {
-    console.log('Missing NEON_ENDPOINT_URL_S3');
+    const { buf, truncated } = await readCapped(fetched.res, LINK_MAX_BYTES);
+    if (truncated) return null;
+
+    const img = sharp(buf, { limitInputPixels: 40_000_000 }); // guards against decompression bombs
+    const meta = await img.metadata();
+    if (!meta.format || !IMAGE_FORMATS.has(meta.format) || !meta.width) return null;
+
+    const layout = meta.width >= 450 ? 'large' : 'compact';
+    const size = layout === 'large' ? { width: 900, height: 420 } : { width: 160, height: 160 };
+    const out = await img
+      .rotate()
+      .resize({ ...size, fit: 'cover', withoutEnlargement: true })
+      .webp({ quality: 75 })
+      .toBuffer();
+
+    const key = `links/${crypto.randomUUID()}.webp`;
+    await publicFiles.upload(key, out, opts);
+    return { key, layout };
+  } catch {
     return null;
   }
-
-  if (!key) return null;
-  return `${URL}/assets/${key}`;
 }

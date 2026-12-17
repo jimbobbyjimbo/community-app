@@ -1,4 +1,14 @@
+import { dbp } from '@/db/drizzle';
+
 /* A ------------------------------------------------------------------------------------------ A */
+export type Author = {
+  userId: string;
+  username: string;
+  avatarKey: string | null;
+  avatarSmallKey: string | null;
+  role: 'member' | 'expert' | 'moderator' | 'admin';
+  expertTitle: string | null;
+};
 /* B ------------------------------------------------------------------------------------------ B */
 /* C ------------------------------------------------------------------------------------------ C */
 /* D ------------------------------------------------------------------------------------------ D */
@@ -11,6 +21,26 @@ export type FolderType = 'avatars' | 'links' | 'images' | 'videos' | 'documents'
 /* J ------------------------------------------------------------------------------------------ J */
 /* K ------------------------------------------------------------------------------------------ K */
 /* L ------------------------------------------------------------------------------------------ L */
+export type LexNode = {
+  type: string;
+  text?: string;
+  format?: number | string; // number on text nodes, alignment string on elements
+  tag?: string;
+  url?: string;
+  userId?: string;
+  username?: string;
+  children?: LexNode[];
+};
+
+export type LexicalJSON = {
+  type?: string;
+  text?: string;
+  userId?: string;
+  url?: string;
+  children?: LexicalJSON[];
+  root?: LexicalJSON;
+};
+
 export type LinkPreview = {
   url?: string;
   title?: string;
@@ -26,7 +56,9 @@ export type LinkPreview = {
 /* Q ------------------------------------------------------------------------------------------ Q */
 /* R ------------------------------------------------------------------------------------------ R */
 /* S ------------------------------------------------------------------------------------------ S */
+export type StatusType = 'draft' | 'published';
 /* T ------------------------------------------------------------------------------------------ T */
+export type Tx = Parameters<Parameters<typeof dbp.transaction>[0]>[0];
 /* U ------------------------------------------------------------------------------------------ U */
 export type UploadInput = {
   folder: FolderType;

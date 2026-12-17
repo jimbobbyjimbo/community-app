@@ -40,3 +40,8 @@ export async function signin(values: SignInOutput) {
   }
   redirect('/feed');
 }
+
+export async function signout() {
+  await auth.signOut();
+  redirect('/auth/sign-in');
+}

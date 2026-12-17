@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import { updatePrefs } from '@/actions/auth/user-prefs';
+import { updateUserPrefs } from '@/data/revalidations';
 import { reducePrefs, type PrefAction, type SettableKey, type UserPrefs } from '@/utils/prefs';
 
 type PrefContextValue = UserPrefs & {
@@ -39,6 +40,7 @@ export function UserProvider({
         try {
           const res = await updatePrefs(action);
           if (res.ok) {
+            updateUserPrefs().catch(() => {});
             // State updates after `await` need their own transition
             startTransition(() => setPrefs((p) => reducePrefs(p, action)));
           } else {

@@ -1,3 +1,11 @@
+import { Suspense } from 'react';
+
+import TimelineFrame from '@/components/feed/timeline/timeline-frame';
+
 export default async function FeedPage() {
-  return <div>This will be the feed</div>;
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <TimelineFrame />
+    </Suspense>
+  );
 }

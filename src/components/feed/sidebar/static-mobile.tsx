@@ -6,35 +6,33 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { XMark } from '@/components/icons';
+import { Bars, XMark } from '@/components/icons';
 import { NAVIGATION } from '@/utils/nav-list';
 
 const sidebarDialog = Dialog.createHandle();
 
-export function MobileFrame({ children }: { children: React.ReactNode }) {
+export function MobileFrame() {
   return (
     <div className="shrink-0 lg:hidden">
-      <div className="relative flex items-center rounded-md border border-white/60 bg-black/10 px-4 py-4 shadow-lg/50 shadow-xs backdrop-blur-3xl sm:px-6 lg:hidden lg:border-2 dark:shadow-none dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:border-b dark:after:border-white/10 dark:after:bg-black/10">
-        <div className="relative flex h-8 w-full shrink-0 items-center justify-between">
+      <div className="relative rounded-md border border-white/60 bg-black/10 px-4 py-3 shadow-lg/50 shadow-xs backdrop-blur-3xl sm:px-6 lg:hidden lg:border-2 dark:shadow-none dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:border-b dark:after:border-white/10 dark:after:bg-black/10">
+        <div className="relative mx-auto flex w-full max-w-3xl items-center justify-between">
           <MobileSidebar />
-          {children}
+          <div className="relative">
+            <span className="sr-only">The Plankton Project Community</span>
+            <Image
+              alt=""
+              src="/brand/full-logo.svg"
+              height={24}
+              width={24}
+              className="size-6"
+              loading="eager"
+            />
+          </div>
+          <Dialog.Trigger handle={sidebarDialog}>
+            <Bars ariaHidden className="size-6 text-white" />
+          </Dialog.Trigger>
         </div>
       </div>
-    </div>
-  );
-}
-
-export function MobileAvatarLoading() {
-  return (
-    <div>
-      <span className="sr-only">Your account</span>
-      <Image
-        src="/default-avatar.png"
-        alt=""
-        width={32}
-        height={32}
-        className="outline-teal-8-l size-8 rounded-full outline outline-offset-1"
-      />
     </div>
   );
 }
