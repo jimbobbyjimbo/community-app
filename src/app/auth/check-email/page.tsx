@@ -20,9 +20,8 @@ export default async function CheckEmailPage() {
           Account created!
         </h2>
         <p className="text-bases text-center sm:text-lg lg:text-xl">
-          Please check your email for a verification code and enter it here.
+          Please check your email for a verification link to confirm your account.
         </p>
-        CUNT
       </div>
     </ContainerStd>
   );

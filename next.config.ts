@@ -8,6 +8,7 @@ const { hostname } = new URL(endpoint);
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  reactCompiler: true,
   agentRules: false,
   experimental: {
     agentUpgrade: false,
