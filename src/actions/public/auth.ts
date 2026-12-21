@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { parse } from 'valibot';
 
-import { checkInviteToken } from '@/data/auth/invites';
+import { checkInviteToken, setInviteUsed } from '@/data/auth/invites';
 import { auth } from '@/lib/auth/server';
 import { saveSession } from '@/lib/auth/session';
 import type { SignInOutput, SignUpOutput } from '@/lib/definitions/auth';
@@ -22,6 +22,10 @@ export async function invitesignup(values: SignUpOutput, token: string) {
     return { success: false, error: 'This invitation is invalid or has expired.' };
   }
 
+  if (invite.revokedAt || invite.usedAt) {
+    return { success: false, error: 'This invitation has already been used or revoked.' };
+  }
+
   try {
     const { error } = await auth.signUp.email({
       name: validated.name,
@@ -32,6 +36,7 @@ export async function invitesignup(values: SignUpOutput, token: string) {
     if (error) {
       return { success: false, error: error.message || 'Failed to create account.' };
     }
+    await setInviteUsed(invite.id);
   } catch (e) {
     console.error('inviteSignup failed:', e);
     return { success: false, error: 'Failed to create account.' };

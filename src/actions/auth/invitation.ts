@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm';
 import { updateWaitlist } from '@/data/revalidations';
 import { db, dbp } from '@/db/drizzle';
 import { invitation, waitlistUser } from '@/db/schema';
-import { verifySession } from '@/lib/auth/dal';
+import { verifyAdmin } from '@/lib/auth/dal';
 import { createToken } from '@/lib/auth/tokens';
 import { resend } from '@/lib/clients/resend';
 
@@ -19,7 +19,7 @@ export async function sendInvitation(id: string) {
       ok: false,
       message: 'Environment variables missing.',
     };
-  const { userId } = await verifySession();
+  const { userId } = await verifyAdmin();
   try {
     if (!id) return { ok: false, message: 'Missing the ID field.' };
 

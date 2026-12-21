@@ -51,24 +51,34 @@ export type LinkPreview = {
 };
 /* M ------------------------------------------------------------------------------------------ M */
 /* N ------------------------------------------------------------------------------------------ N */
-export type NeonAuthWebhook = {
+type NeonAuthEvent<T extends string, D> = {
   event_id: string;
-  event_type: 'send.otp' | 'send.magic_link';
+  event_type: T;
   timestamp: string;
-  context: {
-    endpoint_id: string;
-    project_name: string;
-  };
-  user: NeonAuthUser;
-  event_data: {
-    link_type: 'sign-in' | 'email-verification' | 'forget-password';
-    link_url: string;
-    token: string;
-    expires_at: string;
-    ip_address: string;
-    user_agent: string;
-  };
+  context: { endpoint_id: string; project_name: string };
+  user: Partial<NeonAuthUser>; // Neon omits any field it doesn't have
+  event_data: D & { ip_address: string; user_agent: string };
 };
+
+export type NeonAuthWebhook =
+  | NeonAuthEvent<
+      'send.magic_link',
+      {
+        link_type: 'sign-in' | 'email-verification' | 'forget-password';
+        link_url: string;
+        token: string;
+        expires_at: string;
+      }
+    >
+  | NeonAuthEvent<
+      'send.otp',
+      {
+        otp_type: 'sign-in' | 'email-verification' | 'forget-password' | 'phone-number';
+        otp_code: string;
+        expires_at: string;
+      }
+    >
+  | NeonAuthEvent<'user.before_create', { auth_provider: string }>;
 
 export type NeonAuthUser = {
   id: string;

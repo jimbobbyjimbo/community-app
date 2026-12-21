@@ -1,13 +1,12 @@
 import { cacheLife } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { cache } from 'react';
 import 'server-only';
 
 import { dbr } from '@/db/drizzle';
 
 import { getSession } from './session';
 
-export const verifySession = cache(async () => {
+export async function verifySession() {
   'use cache: private';
   cacheLife({ expire: 60 });
   const { userId } = await getSession();
@@ -15,9 +14,9 @@ export const verifySession = cache(async () => {
   if (!userId) redirect('/auth/sign-in');
 
   return { isAuth: true, userId };
-});
+}
 
-export const verifyEmail = cache(async () => {
+export async function verifyEmail() {
   'use cache: private';
   cacheLife({ stale: 60 });
   const { userId, email, verifiedEmail } = await getSession();
@@ -27,9 +26,9 @@ export const verifyEmail = cache(async () => {
   }
 
   return { email, verifiedEmail };
-});
+}
 
-export async function verifyAdmin(): Promise<boolean> {
+export async function verifyAdmin() {
   'use cache: private';
   cacheLife({ stale: 60 });
   const { userId } = await getSession();
@@ -43,5 +42,9 @@ export async function verifyAdmin(): Promise<boolean> {
     columns: { role: true },
   });
 
-  return profile?.role === 'admin';
+  if (profile?.role !== 'admin') {
+    redirect('/auth/sign-in');
+  }
+
+  return { isAdmin: true, userId };
 }

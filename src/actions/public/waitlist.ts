@@ -4,6 +4,8 @@ import { flatten, safeParse } from 'valibot';
 
 import { db } from '@/db/drizzle';
 import { waitlistUser } from '@/db/schema/waitlist';
+import { isRateLimited } from '@/lib/auth/rate-limit';
+import { isHuman } from '@/lib/auth/turnstile';
 import { resend } from '@/lib/clients/resend';
 import { WaitlistActionState, WaitlistOutput, WaitlistSchema } from '@/lib/definitions/auth';
 
@@ -18,7 +20,7 @@ const FROM = process.env.NOREPLY_EMAIL;
 
 export async function submitWaitlist(
   _prevState: WaitlistActionState,
-  values: WaitlistOutput,
+  { token, ...values }: WaitlistOutput & { token: string },
 ): Promise<WaitlistActionState> {
   if (!FROM)
     return {
@@ -40,47 +42,35 @@ export async function submitWaitlist(
   const data = valid.output;
 
   try {
+    if (await isRateLimited({ name: 'waitlist', max: 20, minutes: 60 }))
+      return { ok: false, message: 'Too many attempts. Please try again in an hour.' };
+
+    if (!(await isHuman(token)))
+      return { ok: false, message: "We couldn't confirm you're human. Please try again." };
+
     await db.insert(waitlistUser).values({
       email: data.email,
       status: 'signed_up',
       type: data.type as TypeProps,
     });
+  } catch (e) {
+    if (isUniqueViolation(e)) return { ok: false, message: 'You are already on the waitlist!' };
+    console.error('Waitlist error:', e);
+    return { ok: false, message: 'An error occurred adding you to the waitlist.' };
+  }
+
+  // They're on the list now, so a failed email shouldn't look like a failed sign-up
+  try {
     const { error } = await resend.emails.send({
       from: FROM,
       to: [data.email],
       subject: 'You are on The Plankton Project waitlist!',
-      template: {
-        id: 'waitlist',
-      },
+      template: { id: 'waitlist' },
     });
-
-    if (error) {
-      console.error('Resend error:', error);
-      return { ok: false, message: error.message };
-    }
-  } catch (e: unknown) {
-    if (e instanceof Error) {
-      if (isUniqueViolation(e)) {
-        return {
-          ok: false,
-          message: 'You are already on the waitlist!',
-        };
-      } else {
-        return {
-          ok: false,
-          message: e.message,
-        };
-      }
-    } else {
-      return {
-        ok: false,
-        message: 'An unknown error occurred.',
-      };
-    }
+    if (error) console.error('Resend error:', error);
+  } catch (e) {
+    console.error('Resend error:', e);
   }
 
-  return {
-    ok: true,
-    message: 'Successfully added to waitlist',
-  };
+  return { ok: true, message: 'Successfully added to waitlist' };
 }

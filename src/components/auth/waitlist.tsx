@@ -1,7 +1,8 @@
 'use client';
 
 import { Field, Form, reset, setErrors, useForm, type SubmitHandler } from '@formisch/react';
-import { startTransition, useActionState, useEffect } from 'react';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 
 import { submitWaitlist } from '@/actions/public/waitlist';
 import { SelectInput, TextInput } from '@/components/forms';
@@ -24,6 +25,8 @@ export const memberTypes = [
 const FORM_FIELDS = ['email', 'type'] as const;
 
 export function Waitlist() {
+  const turnstileRef = useRef<TurnstileInstance>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [state, sendWaitlist, isPending] = useActionState(submitWaitlist, null);
   const waitlistForm = useForm({
     schema: WaitlistSchema,
@@ -31,10 +34,13 @@ export function Waitlist() {
   const toast = useToastActions();
 
   const handleSubmit: SubmitHandler<typeof WaitlistSchema> = (values) => {
-    startTransition(() => sendWaitlist(values));
+    if (!token) return;
+    startTransition(() => sendWaitlist({ ...values, token }));
+    setToken(null);
   };
 
   useEffect(() => {
+    if (state) turnstileRef.current?.reset();
     if (state?.ok) {
       toast.current.add({
         type: 'success',
@@ -83,9 +89,17 @@ export function Waitlist() {
           />
         )}
       </Field>
+      <Turnstile
+        ref={turnstileRef}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+        onSuccess={setToken}
+        onExpire={() => setToken(null)}
+        onError={() => setToken(null)}
+        options={{ theme: 'dark', size: 'flexible' }}
+      />
       <button
         type="submit"
-        disabled={waitlistForm.isSubmitting || isPending}
+        disabled={!token || waitlistForm.isSubmitting || isPending}
         className="cursor-pointer rounded-md bg-yellow-400 px-4 py-2 font-semibold text-black transition-colors duration-300 ease-out hover:bg-yellow-500"
       >
         {waitlistForm.isSubmitting || isPending ? 'Submitting...' : 'Join Waitlist'}
