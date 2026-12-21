@@ -64,3 +64,11 @@ export async function hasActiveInvite(email: string) {
   });
   return !!invite;
 }
+
+export async function getInvitedType(email: string) {
+  const invite = await dbr.query.invitation.findFirst({
+    where: { email: email.toLowerCase(), usedAt: { isNotNull: true } },
+    columns: { type: true },
+  });
+  return invite?.type ?? null;
+}

@@ -71,13 +71,11 @@ export async function signin(values: SignInOutput) {
     return { error: error.message || 'Failed to sign in. Try again' };
   }
 
-  const sessionData = {
+  await saveSession({
     userId: data.user.id,
     email: data.user.email,
-    emailVerified: data.user.emailVerified,
-  };
-
-  await saveSession(sessionData);
+    verifiedEmail: data.user.emailVerified,
+  });
   redirect('/feed');
 }
 

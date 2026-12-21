@@ -1,7 +1,7 @@
 'use client';
 
 import { Field, Form, reset, setErrors, useForm, type SubmitHandler } from '@formisch/react';
-import { type TurnstileInstance } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 
 import { forgotPassword } from '@/actions/public/auth';
@@ -62,12 +62,20 @@ export function ForgotForm() {
           />
         )}
       </Field>
+      <Turnstile
+        ref={turnstileRef}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+        onSuccess={setToken}
+        onExpire={() => setToken(null)}
+        onError={() => setToken(null)}
+        options={{ theme: 'dark', size: 'flexible' }}
+      />
       <button
         type="submit"
         disabled={!token || forgotForm.isSubmitting || isPending}
         className="cursor-pointer rounded-md bg-yellow-400 px-4 py-2 font-semibold text-black transition-colors duration-300 ease-out hover:bg-yellow-500"
       >
-        {forgotForm.isSubmitting ? 'Please wait...' : 'Send reset link'}
+        {forgotForm.isSubmitting || isPending ? 'Please wait...' : 'Send reset link'}
       </button>
     </Form>
   );

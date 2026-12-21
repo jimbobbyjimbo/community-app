@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto';
 import { eq } from 'drizzle-orm';
 import * as v from 'valibot';
 
+import { getInvitedType } from '@/data/auth/invites';
 import { updateUserProfile } from '@/data/revalidations';
 import { processImage } from '@/data/storage/image';
 import { db, dbr } from '@/db/drizzle';
@@ -45,11 +46,13 @@ export async function newProfile(
   _prev: ProfileActionState,
   values: ProfileOutputType,
 ): Promise<ProfileActionState> {
-  const { userId } = await verifySession();
+  const { userId, email } = await verifySession();
 
   const validated = validate(values);
   if (!validated.ok) return validated.state;
   const data = validated.data;
+
+  const invitedAs = email ? await getInvitedType(email) : null;
 
   const id = randomUUID();
   const s3Key = `${userId}/${id}`;
@@ -59,7 +62,7 @@ export async function newProfile(
 
   try {
     await db.insert(userProfile).values({
-      role: 'member',
+      role: invitedAs === 'expert' ? 'expert' : 'member',
       userId,
       username: data.username,
       avatarKey: avatar.key ? avatar.key : null,

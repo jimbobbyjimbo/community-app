@@ -2,7 +2,6 @@
 
 import { Field, Form, useForm, type SubmitHandler } from '@formisch/react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 
 import { signin } from '@/actions/public/auth';
 import { TextInput } from '@/components/forms';
@@ -23,7 +22,6 @@ export function SignInForm() {
         description: signInRes.error || 'Failed to sign in. Try again.',
       });
     }
-    redirect('/feed');
   };
 
   return (

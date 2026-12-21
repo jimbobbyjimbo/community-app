@@ -9,11 +9,11 @@ import { getSession } from './session';
 export async function verifySession() {
   'use cache: private';
   cacheLife({ expire: 60 });
-  const { userId } = await getSession();
+  const { userId, email } = await getSession();
 
   if (!userId) redirect('/auth/sign-in');
 
-  return { isAuth: true, userId };
+  return { isAuth: true, userId, email };
 }
 
 export async function verifyEmail() {
@@ -34,7 +34,7 @@ export async function verifyAdmin() {
   const { userId } = await getSession();
 
   if (!userId) {
-    redirect('/auth/sign-in');
+    redirect('/feed');
   }
 
   const profile = await dbr.query.userProfile.findFirst({
