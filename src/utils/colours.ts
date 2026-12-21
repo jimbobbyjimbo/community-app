@@ -67,6 +67,6 @@ export const COLOURS = [
 
 export type Colour = (typeof COLOURS)[number]['value'];
 
-export function getColour(col: Colour) {
+export function getColour(col: string) {
   return COLOURS.find((c) => c.value === col) ?? COLOURS[0];
 }

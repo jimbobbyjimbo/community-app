@@ -43,6 +43,15 @@ export const DEFAULT_PREFS: UserPrefs = {
   mutedUntil: null,
 };
 
+export type PrefType =
+  | 'sidebar'
+  | 'colourScheme'
+  | 'themeMode'
+  | 'motionPref'
+  | 'fontSize'
+  | 'muted'
+  | 'mutedUntil';
+
 export const cookieName = (key: SettableKey) => `pref-${key}`;
 
 export function isAllowed<K extends SettableKey>(key: K, value: unknown): value is UserPrefs[K] {
