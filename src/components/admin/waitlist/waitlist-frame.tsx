@@ -1,16 +1,11 @@
 import cx from 'classix';
 
 import { getWaitlist } from '@/data/admin/waitlist';
-import { getUserPrefs } from '@/data/user-profile';
-import { getColour } from '@/utils/colours';
 
 import { ActionButtons } from './action-buttons';
 
 export async function WaitlistFrame() {
-  const prefs = await getUserPrefs();
   const waitlist = await getWaitlist();
-
-  const { text, tab } = getColour(prefs.colourScheme);
 
   return (
     <div className="col-span-2 w-full rounded-md border border-white/60 bg-black/10 lg:col-span-4">
@@ -26,25 +21,25 @@ export async function WaitlistFrame() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-white/60 bg-black/10 py-3.5 pr-3 pl-2 text-left text-sm font-semibold text-white sm:pl-4 lg:pl-6"
+                    className="border-b border-white/60 bg-black/30 py-3.5 pr-3 pl-2 text-left text-sm font-semibold text-white sm:pl-4 lg:pl-6"
                   >
                     Email
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-white/60 bg-black/10 px-3 py-3.5 text-left text-sm font-semibold text-white"
+                    className="border-b border-white/60 bg-black/30 px-3 py-3.5 text-left text-sm font-semibold text-white"
                   >
                     Member Type
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-white/60 bg-black/10 px-3 py-3.5 text-left text-sm font-semibold text-white"
+                    className="border-b border-white/60 bg-black/30 px-3 py-3.5 text-left text-sm font-semibold text-white"
                   >
                     Date
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-white/60 bg-black/10 px-3 py-3.5 text-left text-sm font-semibold text-white sm:pr-6 lg:pr-8"
+                    className="border-b border-white/60 bg-black/30 px-3 py-3.5 text-left text-sm font-semibold text-white sm:pr-6 lg:pr-8"
                   >
                     <span className="sr-only">Action</span>
                   </th>
@@ -83,7 +78,7 @@ export async function WaitlistFrame() {
                         idx !== waitlist.length - 1 ? 'border-b border-white/30' : '',
                       )}
                     >
-                      <ActionButtons id={user.id} />
+                      <ActionButtons id={user.id} status={user.status} />
                     </td>
                   </tr>
                 ))}

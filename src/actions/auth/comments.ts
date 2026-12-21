@@ -6,18 +6,20 @@ import { revalidatePath } from 'next/cache';
 import { getPostComments } from '@/data/feed/comments';
 import { dbp } from '@/db/drizzle';
 import { comment, commentHashtag, commentMentions, post } from '@/db/schema';
-import { requirePostId, requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
+import { requirePostId } from '@/lib/auth/guards';
 
 import { parseContent, upsertHashtags } from './post';
 
 export async function loadAllComments(postId: string) {
   await requirePostId(postId);
-  return getPostComments(postId, await requireUserId());
+  const { userId } = await verifySession();
+  return getPostComments(postId, userId);
 }
 
 export async function createComment(postId: string, serialized: string) {
   await requirePostId(postId);
-  const authorId = await requireUserId();
+  const { userId } = await verifySession();
   const { content, tags, mentionIds } = await parseContent(serialized);
 
   // NB: interactive transactions need the WebSocket (neon-serverless) driver, not neon-http.
@@ -32,7 +34,7 @@ export async function createComment(postId: string, serialized: string) {
 
     const [created] = await tx
       .insert(comment)
-      .values({ postId, authorId, content })
+      .values({ postId, authorId: userId, content })
       .returning({ id: comment.id });
     const commentId = created.id;
 

@@ -4,6 +4,7 @@ import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
 
 import { tz } from '../helpers';
 import { userInNeonAuth } from '../neon-auth';
+import { comment, post } from './feed';
 
 export const userRoleEnum = pgEnum('user_role', ['member', 'expert', 'moderator', 'admin']);
 
@@ -16,6 +17,8 @@ export const colourSchemeEnum = pgEnum('colour_scheme', [
   'green',
   'pink',
   'purple',
+  'black',
+  'white',
 ]);
 
 export const themeModeEnum = t.pgEnum('theme_mode', ['system', 'light', 'dark']);
@@ -62,6 +65,26 @@ export const followers = table(
     t.index('followers_follows_idx').on(table.followsUserId),
     t.check('followers_not_self_chk', sql`${table.userId} <> ${table.followsUserId}`),
   ],
+);
+
+export const notifications = table(
+  'notifications',
+  {
+    id: t.serial('id').primaryKey(),
+    userId: t
+      .uuid('user_id')
+      .notNull()
+      .references(() => userProfile.userId, { onDelete: 'cascade' }),
+    actorId: t
+      .uuid('actor_id')
+      .notNull()
+      .references(() => userProfile.userId, { onDelete: 'set null' }),
+    postId: t.uuid('post_id').references(() => post.id, { onDelete: 'cascade' }),
+    commentId: t.uuid('comment_id').references(() => comment.id, { onDelete: 'cascade' }),
+    readAt: t.timestamp('read_at', tz),
+    createdAt: t.timestamp('created_at', tz).notNull().defaultNow(),
+  },
+  (table) => [t.index('notification_read_idx').on(table.userId, table.readAt)],
 );
 
 export const blocks = table(

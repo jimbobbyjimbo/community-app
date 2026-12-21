@@ -2,7 +2,7 @@
 
 import { Menu } from '@base-ui/react';
 
-import { signout } from '@/actions/public/auth';
+import { signout } from '@/actions/auth/authentication';
 
 export function SignOut() {
   async function handleSignOut() {

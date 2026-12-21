@@ -76,3 +76,21 @@ export type SignUpActionState = {
   message?: string;
   errors?: Partial<Record<'name' | 'email' | 'password', [string, ...string[]]>>;
 } | null;
+
+export const VerifySchema = v.object({
+  otp: v.pipe(
+    v.string(),
+    v.trim(),
+    v.nonEmpty('Please enter your verification code.'),
+    v.length(6, 'The verification code needs to be 6 digits.'),
+  ),
+});
+
+export type VerifyInput = v.InferInput<typeof VerifySchema>;
+export type VerifyOutput = v.InferOutput<typeof VerifySchema>;
+
+export type VerifyActionState = {
+  ok?: boolean;
+  message?: string;
+  errors?: Partial<Record<'otp', [string, ...string[]]>>;
+} | null;

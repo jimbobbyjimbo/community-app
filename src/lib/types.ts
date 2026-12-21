@@ -51,6 +51,32 @@ export type LinkPreview = {
 };
 /* M ------------------------------------------------------------------------------------------ M */
 /* N ------------------------------------------------------------------------------------------ N */
+export type NeonAuthWebhook = {
+  event_id: string;
+  event_type: 'send.otp' | 'send.magic_link';
+  timestamp: string;
+  context: {
+    endpoint_id: string;
+    project_name: string;
+  };
+  user: NeonAuthUser;
+  event_data: {
+    link_type: 'sign-in' | 'email-verification' | 'forget-password';
+    link_url: string;
+    token: string;
+    expires_at: string;
+    ip_address: string;
+    user_agent: string;
+  };
+};
+
+export type NeonAuthUser = {
+  id: string;
+  email: string;
+  name?: string;
+  email_verified: boolean;
+  created_at: string;
+};
 /* O ------------------------------------------------------------------------------------------ O */
 /* P ------------------------------------------------------------------------------------------ P */
 /* Q ------------------------------------------------------------------------------------------ Q */

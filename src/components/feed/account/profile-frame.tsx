@@ -15,7 +15,7 @@ export async function ProfileFrame({ option }: { option: string }) {
 
   const { text, tab } = getColour(prefs.colourScheme);
 
-  const handleSubmitProfile = user.userId ? updateProfile : newProfile;
+  const handleSubmitProfile = user.username ? updateProfile : newProfile;
 
   return (
     <div className="mx-auto w-full max-w-3xl p-2 md:p-4 lg:p-8">

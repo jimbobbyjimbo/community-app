@@ -3,9 +3,10 @@
 import { add } from 'date-fns';
 import { eq } from 'drizzle-orm';
 
-import { db } from '@/db/drizzle';
+import { updateWaitlist } from '@/data/revalidations';
+import { db, dbp } from '@/db/drizzle';
 import { invitation, waitlistUser } from '@/db/schema';
-import { requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
 import { createToken } from '@/lib/auth/tokens';
 import { resend } from '@/lib/clients/resend';
 
@@ -18,7 +19,7 @@ export async function sendInvitation(id: string) {
       ok: false,
       message: 'Environment variables missing.',
     };
-  const userId = await requireUserId();
+  const { userId } = await verifySession();
   try {
     if (!id) return { ok: false, message: 'Missing the ID field.' };
 
@@ -35,7 +36,25 @@ export async function sendInvitation(id: string) {
     const { token, tokenHash } = createToken();
     const expiresAt = add(new Date(), { days: 5 });
 
-    const inviteUrl = `${BASE_URL}/invitation/${token}`;
+    const inviteUrl = `${BASE_URL}/auth/invite?token=${token}`;
+
+    const invite = await dbp.transaction(async (tx) => {
+      const inviteUser = await tx
+        .insert(invitation)
+        .values({
+          email: invitee.email,
+          type: invitee.type,
+          tokenHash,
+          waitlistUserId: id,
+          invitedById: userId,
+          expiresAt,
+        })
+        .returning({ id: invitation.id });
+      await tx.update(waitlistUser).set({ status: 'invite_sent' }).where(eq(waitlistUser.id, id));
+      return { id: inviteUser[0].id };
+    });
+
+    if (!invite.id) return { ok: false, message: 'Error creating new invitation record.' };
 
     const { error } = await resend.emails.send({
       from: FROM,
@@ -52,22 +71,14 @@ export async function sendInvitation(id: string) {
 
     if (error) {
       console.error('Resend error:', error);
+      await db
+        .update(invitation)
+        .set({ emailError: error.message })
+        .where(eq(invitation.id, invite.id));
       return { ok: false, message: error.message };
     }
 
-    const invite = await db
-      .insert(invitation)
-      .values({
-        email: invitee.email,
-        type: invitee.type,
-        tokenHash,
-        waitlistUserId: id,
-        invitedById: userId,
-        expiresAt,
-      })
-      .returning({ id: invitation.id });
-
-    if (!invite[0].id) return { ok: false, message: 'Error creating new invitation record.' };
+    await updateWaitlist();
 
     return { ok: true, message: 'Invitation sent successfully.' };
   } catch (err) {

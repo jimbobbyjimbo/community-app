@@ -6,8 +6,9 @@ import { revalidatePath } from 'next/cache';
 import { getOpenGraph } from '@/actions/auth/feed';
 import { storeLinkImage } from '@/data/storage/image';
 import { db, dbp } from '@/db/drizzle';
-import { hashtag, post, postHashtag, postMentions, userProfile } from '@/db/schema';
-import { requirePostId, requireUserId } from '@/lib/auth/guards';
+import { hashtag, notifications, post, postHashtag, postMentions, userProfile } from '@/db/schema';
+import { verifySession } from '@/lib/auth/dal';
+import { requirePostId } from '@/lib/auth/guards';
 import { publicFiles } from '@/lib/clients/media';
 import { parseEditorState } from '@/lib/definitions/editor';
 import type { LexicalJSON, StatusType, Tx } from '@/lib/types';
@@ -85,6 +86,14 @@ export async function upsertHashtags(tx: Tx, tags: string[]) {
   return rows.map((r) => r.id);
 }
 
+async function notifyMentions(tx: Tx, authorId: string, postId: string, mentionIds: string[]) {
+  const recipients = mentionIds.filter((id) => id !== authorId);
+  if (!recipients.length) return;
+  await tx
+    .insert(notifications)
+    .values(recipients.map((recipientId) => ({ userId: recipientId, actorId: authorId, postId })));
+}
+
 async function syncPostLinks(tx: Tx, postId: string, tags: string[], mentionIds: string[]) {
   await tx.delete(postHashtag).where(eq(postHashtag.postId, postId));
   await tx.delete(postMentions).where(eq(postMentions.postId, postId));
@@ -97,7 +106,7 @@ async function syncPostLinks(tx: Tx, postId: string, tags: string[], mentionIds:
 
 export async function createPost(serialized: string, withLinkCard: boolean, status: StatusType) {
   if (status !== 'draft' && status !== 'published') throw new Error('Invalid status'); // #1
-  const authorId = await requireUserId();
+  const { userId } = await verifySession();
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
   const { linkPreview, image } = await buildLinkPreview(firstUrl, withLinkCard);
 
@@ -105,9 +114,10 @@ export async function createPost(serialized: string, withLinkCard: boolean, stat
     dbp.transaction(async (tx) => {
       const [created] = await tx
         .insert(post)
-        .values({ authorId, content, status, linkPreview })
+        .values({ authorId: userId, content, status, linkPreview })
         .returning({ id: post.id });
       await syncPostLinks(tx, created.id, tags, mentionIds);
+      if (status === 'published') await notifyMentions(tx, userId, created.id, mentionIds);
     }),
   );
 
@@ -121,10 +131,10 @@ async function saveDraft(
   publish: boolean,
 ) {
   await requirePostId(postId); // #2
-  const authorId = await requireUserId();
+  const { userId } = await verifySession();
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
 
-  const ownDraft = and(eq(post.id, postId), eq(post.authorId, authorId), eq(post.status, 'draft'));
+  const ownDraft = and(eq(post.id, postId), eq(post.authorId, userId), eq(post.status, 'draft'));
   const [existing] = await db.select({ linkPreview: post.linkPreview }).from(post).where(ownDraft);
   if (!existing) throw new Error('Draft not found.');
 
@@ -144,18 +154,18 @@ async function saveDraft(
         .returning({ id: post.id });
       if (!updated) throw new Error('Draft not found.');
       await syncPostLinks(tx, postId, tags, mentionIds);
+      if (publish) await notifyMentions(tx, userId, postId, mentionIds);
     }),
   );
 
   const oldKey = existing.linkPreview?.imageKey;
   if (oldKey && oldKey !== image?.key) await publicFiles.delete(oldKey).catch(() => {});
 
-  return { authorId, mentionIds };
+  return { userId, mentionIds };
 }
 
 export async function publishPost(postId: string, serialized: string, withLinkCard: boolean) {
-  const { authorId, mentionIds } = await saveDraft(postId, serialized, withLinkCard, true);
-  // Later: notify mentionIds.filter((id) => id !== authorId)
+  await saveDraft(postId, serialized, withLinkCard, true);
   revalidatePath('/drafts');
   revalidatePath('/feed'); // #3
 }

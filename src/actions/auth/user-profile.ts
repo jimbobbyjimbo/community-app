@@ -9,7 +9,7 @@ import { updateUserProfile } from '@/data/revalidations';
 import { processImage } from '@/data/storage/image';
 import { db, dbr } from '@/db/drizzle';
 import { userProfile } from '@/db/schema/user';
-import { requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
 import { publicFiles } from '@/lib/clients/media';
 import {
   ProfileSchema,
@@ -45,14 +45,14 @@ export async function newProfile(
   _prev: ProfileActionState,
   values: ProfileOutputType,
 ): Promise<ProfileActionState> {
-  const uploaderId = await requireUserId();
+  const { userId } = await verifySession();
 
   const validated = validate(values);
   if (!validated.ok) return validated.state;
   const data = validated.data;
 
   const id = randomUUID();
-  const s3Key = `${uploaderId}/${id}`;
+  const s3Key = `${userId}/${id}`;
 
   const avatar = await processImage(data.avatar ?? null, 'avatars', s3Key);
   if (!avatar.ok) return { errors: { avatar: [avatar.error] } };
@@ -60,7 +60,7 @@ export async function newProfile(
   try {
     await db.insert(userProfile).values({
       role: 'member',
-      userId: uploaderId,
+      userId,
       username: data.username,
       avatarKey: avatar.key ? avatar.key : null,
       avatarSmallKey: avatar.small ? avatar.small : null,
@@ -74,7 +74,7 @@ export async function newProfile(
     throw e;
   }
 
-  updateUserProfile().catch(console.error);
+  await updateUserProfile();
   return { ok: true, message: 'Profile created.' };
 }
 
@@ -82,20 +82,20 @@ export async function updateProfile(
   _prev: ProfileActionState,
   values: ProfileOutputType,
 ): Promise<ProfileActionState> {
-  const uploaderId = await requireUserId();
+  const { userId } = await verifySession();
 
   const validated = validate(values);
   if (!validated.ok) return validated.state;
   const data = validated.data;
 
   const id = randomUUID();
-  const s3Key = `${uploaderId}/${id}`;
+  const s3Key = `${userId}/${id}`;
 
   const avatar = await processImage(data.avatar ?? null, 'avatars', s3Key);
   if (!avatar.ok) return { errors: { avatar: [avatar.error] } };
 
   const existing = await dbr.query.userProfile.findFirst({
-    where: { userId: uploaderId },
+    where: { userId },
   });
 
   try {
@@ -108,7 +108,7 @@ export async function updateProfile(
         ...(avatar.key && { avatarKey: avatar.key }),
         ...(avatar.small && { avatarSmallKey: avatar.small }),
       })
-      .where(eq(userProfile.userId, uploaderId));
+      .where(eq(userProfile.userId, userId));
   } catch (e) {
     if (avatar.key) await publicFiles.delete(avatar.key);
     if (avatar.small) await publicFiles.delete(avatar.small);
@@ -123,6 +123,6 @@ export async function updateProfile(
     await publicFiles.delete(existing.avatarSmallKey).catch(() => {}); // non-fatal
   }
 
-  updateUserProfile().catch(console.error);
+  await updateUserProfile();
   return { ok: true, message: 'Profile saved.' };
 }

@@ -2,36 +2,44 @@
 
 import { cacheTag } from 'next/cache';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { avatarUrl } from '@/data/storage/avatar';
 import { dbr } from '@/db/drizzle';
 import { userProfile } from '@/db/schema';
-import { requireUserId } from '@/lib/auth/guards';
+import { getSession } from '@/lib/auth/session';
 import { cookieName, DEFAULT_WO_SIDEBAR, type UserPrefs } from '@/utils/prefs';
 
 type UserProfile = typeof userProfile.$inferInsert;
 export interface ExtUserProfile extends UserProfile {
   avatarSrc: string | null;
+  emailVerified: boolean;
 }
 
 export async function getUserProfile(): Promise<ExtUserProfile> {
   'use cache: private';
   cacheTag('user_profile');
-  const id = await requireUserId();
+
+  const { userId, verifiedEmail } = await getSession();
+
+  if (!userId) {
+    redirect('/auth/sign-in');
+  }
 
   const profile = await dbr.query.userProfile.findFirst({
-    where: { userId: id },
+    where: { userId },
   });
 
   if (!profile)
     return {
-      userId: id,
+      userId,
       role: 'member',
       username: '',
       bio: null,
       region: null,
       avatarKey: null,
       avatarSrc: null,
+      emailVerified: verifiedEmail ? verifiedEmail : false,
     };
 
   return {
@@ -42,13 +50,19 @@ export async function getUserProfile(): Promise<ExtUserProfile> {
     region: profile.region,
     avatarKey: profile.avatarSmallKey,
     avatarSrc: avatarUrl(profile.avatarSmallKey),
+    emailVerified: verifiedEmail ? verifiedEmail : false,
   };
 }
 
 export async function getUserPrefs(): Promise<UserPrefs> {
   'use cache: private';
   cacheTag('user_prefs');
-  const userId = await requireUserId();
+
+  const { userId } = await getSession();
+
+  if (!userId) {
+    redirect('/auth/sign-in');
+  }
 
   const prefs = await dbr.query.userPreferences.findFirst({
     where: { userId },
@@ -67,15 +81,4 @@ export async function getUserPrefs(): Promise<UserPrefs> {
     sidebar: sidebar === 'narrow' ? sidebar : 'wide',
     ...prefs,
   };
-}
-
-export async function checkAdminRole(): Promise<boolean> {
-  const id = await requireUserId();
-
-  const profile = await dbr.query.userProfile.findFirst({
-    where: { userId: id },
-    columns: { role: true },
-  });
-
-  return profile?.role === 'admin';
 }

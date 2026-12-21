@@ -32,9 +32,8 @@ const LinksExtension = defineExtension({
 
 const richInputTheme = {
   firstUrl: 'text-bold',
-  hashtag: 'rounded-sm bg-teal-100 px-1 text-teal-900 dark:bg-teal-200 dark:text-teal-950',
-  mention:
-    'rounded-sm bg-blue-100 px-1 font-semibold text-blue-900 dark:bg-blue-800 dark:text-white',
+  hashtag: 'rounded-sm bg-teal-100 px-1 text-teal-950',
+  mention: 'rounded-sm bg-pink-200 px-1 font-medium text-pink-950',
   paragraph: 'm-0 font-serif text-white',
   text: {
     bold: 'font-bold',

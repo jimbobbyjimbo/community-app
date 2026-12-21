@@ -76,10 +76,10 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
       <div className="space-y-6 lg:space-y-8">
         <div className="space-y-2">
           <h2 id="form-title" className="text-2xl font-semibold lg:text-3xl">
-            {user && user.userId ? 'Edit your profile' : 'Create your profile'}
+            {user && user.username ? 'Edit your profile' : 'Create your profile'}
           </h2>
           <p id="form-description" className="text-base text-zinc-200 sm:text-sm">
-            {user && user.userId
+            {user && user.username
               ? 'Change your details using this form. Some changes may take a little while to show up in your feed.'
               : 'Create a profile for use in this community. Let people know a bit more about who you are, and what you do!'}
           </p>

@@ -1,28 +1,42 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import 'server-only';
 import { parse } from 'valibot';
 
+import { checkInviteToken } from '@/data/auth/invites';
 import { auth } from '@/lib/auth/server';
+import { saveSession } from '@/lib/auth/session';
 import type { SignInOutput, SignUpOutput } from '@/lib/definitions/auth';
 import { SignInSchema, SignUpSchema } from '@/lib/definitions/auth';
 
-export async function signup(values: SignUpOutput) {
+export async function invitesignup(values: SignUpOutput, token: string) {
   const validated = parse(SignUpSchema, values);
 
-  if (!validated) return { error: 'There were issues with the form. Please try again.' };
+  if (!validated)
+    return { success: false, error: 'There were issues with the form. Please try again.' };
 
-  const { error } = await auth.signUp.email({
-    name: validated.name,
-    email: validated.email,
-    password: validated.password,
-  });
+  if (!token) return { success: false, error: 'No valid token provided.' };
 
-  if (error) {
-    return { error: error.message || 'Failed to create account' };
+  const invite = await checkInviteToken(token);
+  if (!invite || invite.expiresAt < new Date() || invite.email !== validated.email) {
+    return { success: false, error: 'This invitation is invalid or has expired.' };
   }
-  redirect('/check-email');
+
+  try {
+    const { error } = await auth.signUp.email({
+      name: validated.name,
+      email: validated.email,
+      password: validated.password,
+    });
+
+    if (error) {
+      return { success: false, error: error.message || 'Failed to create account.' };
+    }
+  } catch (e) {
+    console.error('inviteSignup failed:', e);
+    return { success: false, error: 'Failed to create account.' };
+  }
+  redirect('/auth/sign-in');
 }
 
 export async function signin(values: SignInOutput) {
@@ -30,7 +44,7 @@ export async function signin(values: SignInOutput) {
 
   if (!validated) return { error: 'There were issues with the form. Please try again.' };
 
-  const { error } = await auth.signIn.email({
+  const { data, error } = await auth.signIn.email({
     email: validated.email,
     password: validated.password,
   });
@@ -38,10 +52,13 @@ export async function signin(values: SignInOutput) {
   if (error) {
     return { error: error.message || 'Failed to sign in. Try again' };
   }
-  redirect('/feed');
-}
 
-export async function signout() {
-  await auth.signOut();
-  redirect('/auth/sign-in');
+  const sessionData = {
+    userId: data.user.id,
+    email: data.user.email,
+    emailVerified: data.user.emailVerified,
+  };
+
+  await saveSession(sessionData);
+  redirect('/feed');
 }

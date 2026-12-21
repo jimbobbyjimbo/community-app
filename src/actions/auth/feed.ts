@@ -1,7 +1,7 @@
 'use server';
 
 import { getFeedPage } from '@/data/feed/posts';
-import { requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
 import { readCapped, safeFetch } from '@/lib/auth/safe-fetch';
 import { OgMetadata, parseOpenGraph } from '@/utils/metadata';
 
@@ -21,7 +21,7 @@ function clean(og: OgMetadata, pageUrl: string): OgMetadata {
 }
 
 export async function getOpenGraph(input: string): Promise<OgMetadata | null> {
-  const userId = await requireUserId();
+  const { userId } = await verifySession();
 
   if (!userId) throw new Error('No authenticated user found.');
 
@@ -39,9 +39,11 @@ export async function getOpenGraph(input: string): Promise<OgMetadata | null> {
 }
 
 export async function loadInitialPosts() {
-  return getFeedPage(await requireUserId());
+  const { userId } = await verifySession();
+  return getFeedPage(userId);
 }
 
 export async function loadMorePosts(cursor: string) {
-  return getFeedPage(await requireUserId(), cursor);
+  const { userId } = await verifySession();
+  return getFeedPage(userId, cursor);
 }

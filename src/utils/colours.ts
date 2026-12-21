@@ -47,6 +47,22 @@ export const COLOURS = [
     button: 'bg-yellow-500 border-yellow-500 hover:bg-yellow-600 text-zinc-900',
     text: 'text-yellow-300',
   },
+  {
+    name: 'Black',
+    value: 'black',
+    gradient: 'from-neutral-800 to-black',
+    tab: 'bg-yellow-300',
+    button: 'bg-yellow-500 border-yellow-500 hover:bg-yellow-600 text-black',
+    text: 'text-yellow-300',
+  },
+  {
+    name: 'White',
+    value: 'white',
+    gradient: 'from-white to-zinc-200',
+    tab: 'bg-teal-600',
+    button: 'bg-teal-700 border-teal-700 hover:bg-teal-800 text-white',
+    text: 'text-teal-600',
+  },
 ] as const;
 
 export type Colour = (typeof COLOURS)[number]['value'];

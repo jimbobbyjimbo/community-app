@@ -5,7 +5,8 @@ import { and, eq } from 'drizzle-orm';
 import { getReactionSummary } from '@/data/feed/reactions';
 import { dbp } from '@/db/drizzle';
 import { post, reaction } from '@/db/schema';
-import { requirePostId, requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
+import { requirePostId } from '@/lib/auth/guards';
 
 function isUnified(value: string): boolean {
   return value
@@ -15,7 +16,7 @@ function isUnified(value: string): boolean {
 
 export async function addPostReaction(postId: string, emoji: string) {
   await requirePostId(postId);
-  const userId = await requireUserId();
+  const { userId } = await verifySession();
   if (!isUnified(emoji)) throw new Error('Not a unified emoji string.');
 
   await dbp.transaction(async (tx) => {

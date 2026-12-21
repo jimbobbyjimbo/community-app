@@ -13,9 +13,10 @@ interface TextInputProps extends FieldElementProps {
   autoComplete?: string;
   errors: [string, ...string[]] | null;
   required?: boolean;
+  disabled?: boolean;
 }
 
-export function TextInput({ type, input, label, errors, ...props }: TextInputProps) {
+export function TextInput({ type, input, label, errors, disabled, ...props }: TextInputProps) {
   const { name, required } = props;
 
   const value = useMemo(() => (input && typeof input === 'string' ? input : ''), [input]);
@@ -28,8 +29,9 @@ export function TextInput({ type, input, label, errors, ...props }: TextInputPro
         id={name}
         type={type}
         required={required}
+        disabled={disabled}
         value={value ?? ''}
-        className="block w-full rounded-md px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/60 placeholder:text-white/40 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+        className="block w-full rounded-md px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/60 placeholder:text-white/40 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 disabled:cursor-not-allowed disabled:text-white/60 sm:text-sm/6"
       />
       <Field.Error match={errors !== null} className="font-semibold text-red-400">
         {errors?.[0]}

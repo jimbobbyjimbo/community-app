@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { updateUserPrefs } from '@/data/revalidations';
 import { db } from '@/db/drizzle';
 import { userPreferences } from '@/db/schema';
-import { requireUserId } from '@/lib/auth/guards';
+import { verifySession } from '@/lib/auth/dal';
 import { ALLOWED, cookieName, isAllowed, type PrefAction } from '@/utils/prefs';
 
 const COOKIE_OPTS = {
@@ -19,7 +19,7 @@ const COOKIE_OPTS = {
 type Result = { ok: true } | { ok: false; error: string };
 
 export async function updatePrefs(action: PrefAction): Promise<Result> {
-  const userId = await requireUserId();
+  const { userId } = await verifySession();
 
   let patch: Partial<typeof userPreferences.$inferInsert>;
 

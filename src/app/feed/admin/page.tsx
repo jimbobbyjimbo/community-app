@@ -1,14 +1,14 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { AdminDashboard, WaitlistFrame } from '@/components/admin';
+import { AdminDashboard, InvitesFrame, WaitlistFrame } from '@/components/admin';
 import { MainStatic } from '@/components/feed/main/main-static';
-import { checkAdminRole } from '@/data/user-profile';
+import { verifyAdmin } from '@/lib/auth/dal';
 
 export default async function AdminPage() {
-  const isAdmin = await checkAdminRole();
+  const session = await verifyAdmin();
 
-  if (!isAdmin) return notFound();
+  if (!session) redirect('/feed');
 
   return (
     <MainStatic>
@@ -16,6 +16,9 @@ export default async function AdminPage() {
         <AdminDashboard>
           <Suspense fallback={<p>Create waitlist dummy</p>}>
             <WaitlistFrame />
+          </Suspense>
+          <Suspense fallback={<p>Create invites dummy</p>}>
+            <InvitesFrame />
           </Suspense>
         </AdminDashboard>
       </Suspense>

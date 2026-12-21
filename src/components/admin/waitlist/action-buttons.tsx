@@ -7,10 +7,33 @@ import { Spinner } from '@/components/icons';
 
 type StatusType = 'loading' | 'success' | 'error' | 'default';
 
-export function ActionButtons({ id }: { id: string }) {
+function InvitedLabel() {
+  return (
+    <div className="flex h-6 w-29">
+      <div className="mx-auto flex w-24 items-center justify-center rounded border border-green-400 text-xs/4 font-medium text-green-400">
+        Invited
+      </div>
+    </div>
+  );
+}
+
+function RejectedLabel() {
+  return (
+    <div className="flex h-6 w-29">
+      <div className="mx-auto flex w-24 justify-center rounded border border-red-400 text-xs/4 font-medium text-red-400">
+        Rejected
+      </div>
+    </div>
+  );
+}
+
+export function ActionButtons({ id, status }: { id: string; status: string }) {
+  if (status === 'invite_sent') return <InvitedLabel />;
+  if (status === 'rejected') return <RejectedLabel />;
+
   const [initialState, setInitialState] = useState<boolean>(true);
   const [invStatus, setInvStatus] = useState<StatusType>('success');
-  const [rejStatus, setRejStatus] = useState<StatusType>('default');
+  const [rejStatus] = useState<StatusType>('default');
 
   async function handleInvitation() {
     setInvStatus('loading');
@@ -57,20 +80,7 @@ export function ActionButtons({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {!initialState &&
-        (invStatus === 'success' ? (
-          <div className="flex h-6 w-29">
-            <div className="mx-auto flex w-24 items-center justify-center rounded border border-green-400 text-xs/4 font-medium text-green-400">
-              Invited
-            </div>
-          </div>
-        ) : (
-          <div className="flex h-6 w-29">
-            <div className="mx-auto flex w-24 justify-center rounded border border-red-400 text-xs/4 font-medium text-red-400">
-              Rejected
-            </div>
-          </div>
-        ))}
+      {!initialState && (invStatus === 'success' ? <InvitedLabel /> : <RejectedLabel />)}
     </div>
   );
 }

@@ -5,7 +5,11 @@ import { pgEnum, pgTable as table } from 'drizzle-orm/pg-core';
 import { tz } from '../helpers';
 import { userProfile } from './user';
 
-export const waitlistStatusEnum = pgEnum('waitlist_status', ['signed_up', 'profile_pending']);
+export const waitlistStatusEnum = pgEnum('waitlist_status', [
+  'signed_up',
+  'invite_sent',
+  'rejected',
+]);
 
 export const memberTypeEnum = pgEnum('member_type', ['citizen', 'expert']);
 
@@ -22,6 +26,7 @@ export const invitation = table(
   {
     id: t.uuid('id').defaultRandom().primaryKey(),
     email: t.varchar('email').notNull(),
+    emailError: t.text('email_error'),
     type: memberTypeEnum().default('citizen').notNull(),
     tokenHash: t.varchar('token_hash', { length: 64 }).notNull().unique(),
     waitlistUserId: t
