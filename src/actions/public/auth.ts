@@ -1,13 +1,26 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { parse } from 'valibot';
+import { flatten, parse, safeParse } from 'valibot';
 
 import { checkInviteToken, setInviteUsed } from '@/data/auth/invites';
+import { isRateLimited } from '@/lib/auth/rate-limit';
 import { auth } from '@/lib/auth/server';
 import { saveSession } from '@/lib/auth/session';
-import type { SignInOutput, SignUpOutput } from '@/lib/definitions/auth';
-import { SignInSchema, SignUpSchema } from '@/lib/definitions/auth';
+import { isHuman } from '@/lib/auth/turnstile';
+import type {
+  ForgotActionState,
+  ForgotOutput,
+  ResetOutput,
+  SignInOutput,
+  SignUpOutput,
+} from '@/lib/definitions/auth';
+import {
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+  SignInSchema,
+  SignUpSchema,
+} from '@/lib/definitions/auth';
 
 export async function invitesignup(values: SignUpOutput, token: string) {
   const validated = parse(SignUpSchema, values);
@@ -41,7 +54,7 @@ export async function invitesignup(values: SignUpOutput, token: string) {
     console.error('inviteSignup failed:', e);
     return { success: false, error: 'Failed to create account.' };
   }
-  redirect('/auth/sign-in');
+  redirect('/auth/check-email?type=create');
 }
 
 export async function signin(values: SignInOutput) {
@@ -66,4 +79,66 @@ export async function signin(values: SignInOutput) {
 
   await saveSession(sessionData);
   redirect('/feed');
+}
+
+export async function forgotPassword(
+  _prevState: ForgotActionState,
+  { token, ...values }: ForgotOutput & { token: string },
+): Promise<ForgotActionState> {
+  const valid = safeParse(ForgotPasswordSchema, values);
+
+  if (!valid.success) {
+    const flatErrors = flatten<typeof ForgotPasswordSchema>(valid.issues).nested;
+    return {
+      ok: false,
+      message: '',
+      errors: flatErrors,
+    };
+  }
+
+  const data = valid.output;
+
+  const URL = process.env.BASE_URL!;
+  if (!URL) {
+    console.error('The BASE_URL variable is missing.');
+    return { ok: false, message: 'There were issues with the form. Please contact support.' };
+  }
+
+  try {
+    if (await isRateLimited({ name: 'forgot-password', max: 20, minutes: 60 }))
+      return { ok: false, message: 'Too many attempts. Please try again in an hour.' };
+
+    if (!(await isHuman(token)))
+      return { ok: false, message: "We couldn't confirm you're human. Please try again." };
+
+    const { error } = await auth.requestPasswordReset({
+      email: data.email,
+      redirectTo: `${URL}/auth/reset-password`,
+    });
+
+    if (error) {
+      return { ok: false, message: error.message || 'Failed to send a reset link. Try again' };
+    }
+  } catch (err) {
+    console.error(err);
+    return { ok: false, message: 'Failed to send a reset link. Try again' };
+  }
+
+  redirect('/auth/check-email?type=reset');
+}
+
+export async function resetPassword(values: ResetOutput, token: string) {
+  const validated = parse(ResetPasswordSchema, values);
+  if (!validated || !token) {
+    return { error: 'There were issues with the form. Please try again.' };
+  }
+
+  const { error } = await auth.resetPassword({ newPassword: validated.password, token });
+
+  if (error) {
+    console.error('resetPassword failed:', error);
+    return { error: 'This link has expired or already been used. Please request a new one.' };
+  }
+
+  redirect('/auth/sign-in');
 }

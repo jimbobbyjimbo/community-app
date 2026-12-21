@@ -1,6 +1,7 @@
 'use client';
 
 import { Field, Form, useForm, type SubmitHandler } from '@formisch/react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { signin } from '@/actions/public/auth';
@@ -51,6 +52,9 @@ export function SignInForm() {
           />
         )}
       </Field>
+      <aside className="text-sm">
+        Forgot password? Reset it <Link href="/auth/forgot-password">here</Link>
+      </aside>
       <button
         type="submit"
         disabled={signInForm.isSubmitting}

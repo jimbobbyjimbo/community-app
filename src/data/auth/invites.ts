@@ -29,6 +29,8 @@ export async function fetchEmail(token: string) {
   if (!invite) return { inviteOk: false, message: 'This invitation is invalid.' };
   if (invite.usedAt && invite.usedAt < new Date())
     return { inviteOk: false, message: 'This invitation has already been used.' };
+  if (invite.revokedAt)
+    return { inviteOk: false, message: 'This invitation has been replaced or cancelled.' };
   if (invite.expiresAt < new Date())
     return { inviteOk: false, message: 'This invitation has expired.' };
 
