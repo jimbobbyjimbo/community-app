@@ -24,7 +24,7 @@ export function CommentIcon({
           type="button"
           onClick={openEditorAction}
           aria-label="Comments"
-          className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 text-zinc-500 transition-colors duration-200 ease-in-out hover:bg-zinc-100 hover:text-zinc-600 dark:border-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-950 dark:hover:text-white"
+          className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-white/5 text-white/80 transition-colors duration-200 ease-in-out hover:bg-black hover:text-white"
         >
           <CommentLines className="size-6" />
         </button>

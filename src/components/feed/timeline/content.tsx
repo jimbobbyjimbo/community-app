@@ -20,19 +20,13 @@ export function renderNode(node: LexNode, key: number): ReactNode {
   switch (node.type) {
     case 'paragraph':
       return (
-        <p
-          key={key}
-          className="m-0 font-serif text-sm leading-5 text-zinc-800 sm:text-base dark:text-zinc-50"
-        >
+        <p key={key} className="m-0 font-serif text-sm leading-5 text-zinc-50 sm:text-base">
           {kids}
         </p>
       );
     case 'heading': {
       return (
-        <p
-          key={key}
-          className="m-0 font-serif text-xs/5 font-bold text-zinc-800 sm:text-sm/relaxed dark:text-zinc-50"
-        >
+        <p key={key} className="m-0 font-serif text-xs/5 font-bold text-white sm:text-sm/relaxed">
           {kids}
         </p>
       );
@@ -55,14 +49,14 @@ export function renderNode(node: LexNode, key: number): ReactNode {
             #{tag}
           </Link>
         */
-        <span key={key} className="px-0.5 font-medium text-teal-600 dark:text-teal-400">
+        <span key={key} className="px-0.5 font-medium text-teal-400">
           #{tag}
         </span>
       );
     }
     case 'autolink':
       return (
-        <Link key={key} href={node.url ?? ''} className="font-bold underline underline-offset-4">
+        <Link key={key} href={node.url ?? ''} className="font-sans font-semibold">
           {node.url}
         </Link>
       );
@@ -71,7 +65,7 @@ export function renderNode(node: LexNode, key: number): ReactNode {
         <Link
           key={key}
           href={`/feed/members/${encodeURIComponent(node.username ?? '')}`}
-          className="px-0.5 font-medium text-pink-600 dark:text-pink-400"
+          className="px-0.5 font-medium text-pink-500"
         >
           @{node.username}
         </Link>

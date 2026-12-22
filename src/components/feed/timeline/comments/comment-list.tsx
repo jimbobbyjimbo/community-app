@@ -20,14 +20,14 @@ function CommentCard({ comment }: { comment: PostComment }) {
     <div className="flex flex-col gap-y-4">
       <aside className="flex items-baseline gap-x-1">
         {comment.mine ? (
-          <p className="text-xxs font-semibold text-zinc-600 sm:text-sm dark:text-zinc-300">You</p>
+          <p className="text-xxs font-semibold text-white/60 sm:text-sm dark:text-white/30">You</p>
         ) : (
           <Link
             href={`/feed/members/${encodeURIComponent(comment.author.username ?? '')}`}
-            className="text-xxs font-semibold text-zinc-600 sm:text-sm dark:text-zinc-300"
+            className="text-xxs semibold font-semibold text-white/60 sm:text-sm dark:text-white/30"
           >{`@${comment.author?.username}`}</Link>
         )}
-        <p className="text-xxs font-light text-zinc-600 sm:text-xs dark:text-zinc-400">
+        <p className="text-xxs semibold font-light text-white/60 sm:text-xs dark:text-white/30">
           replied {formatDistanceToNow(comment.createdAt, { addSuffix: true })}
         </p>
       </aside>
