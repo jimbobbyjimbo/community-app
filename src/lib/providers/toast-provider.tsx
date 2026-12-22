@@ -10,7 +10,7 @@ function ToastList() {
       key={toast.id}
       toast={toast}
       className={cx(
-        'toast-root absolute right-0 mx-auto w-full rounded-md border bg-white shadow-lg dark:bg-zinc-800 dark:shadow-none',
+        'toast-root absolute right-0 mx-auto w-full rounded-md border bg-white text-zinc-800 shadow-lg dark:bg-zinc-800 dark:text-white dark:shadow-none',
         toast.type === 'error'
           ? 'border-red-600 dark:border-red-400'
           : 'border-zinc-300 dark:border-zinc-700',
