@@ -33,16 +33,6 @@ export type PrefAction =
   | { type: 'mute'; until: Date | null } // null = indefinite
   | { type: 'unmute' };
 
-export const DEFAULT_PREFS: UserPrefs = {
-  sidebar: 'wide',
-  colourScheme: 'slate',
-  themeMode: 'system',
-  motionPref: 'system',
-  fontSize: 'regular',
-  muted: false,
-  mutedUntil: null,
-};
-
 export type PrefType =
   | 'sidebar'
   | 'colourScheme'

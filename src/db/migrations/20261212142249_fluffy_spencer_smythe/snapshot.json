@@ -2,141 +2,82 @@
   "version": "8",
   "dialect": "postgres",
   "id": "e6b144d4-2de4-4fef-93ca-8b947ab4384b",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "ddl": [
     {
-      "values": [
-        "draft",
-        "published",
-        "hidden",
-        "removed",
-        "deleted"
-      ],
+      "values": ["draft", "published", "hidden", "removed", "deleted"],
       "name": "content_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "image",
-        "video",
-        "document"
-      ],
+      "values": ["image", "video", "document"],
       "name": "media_kind",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "pending",
-        "done"
-      ],
+      "values": ["pending", "done"],
       "name": "status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "spam",
-        "harassment",
-        "misinformation",
-        "off_topic",
-        "other"
-      ],
+      "values": ["spam", "harassment", "misinformation", "off_topic", "other"],
       "name": "report_reason",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "open",
-        "actioned",
-        "dismissed"
-      ],
+      "values": ["open", "actioned", "dismissed"],
       "name": "report_status",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "teal",
-        "slate",
-        "blue",
-        "green",
-        "pink",
-        "purple"
-      ],
+      "values": ["teal", "slate", "blue", "green", "pink", "purple"],
       "name": "colour_scheme",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "all",
-        "post_only"
-      ],
+      "values": ["all", "post_only"],
       "name": "follow_notifications",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "small",
-        "regular",
-        "large",
-        "extraLarge"
-      ],
+      "values": ["small", "regular", "large", "extraLarge"],
       "name": "font_size",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "system",
-        "reduce",
-        "full"
-      ],
+      "values": ["system", "reduce", "full"],
       "name": "motion_pref",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "system",
-        "light",
-        "dark"
-      ],
+      "values": ["system", "light", "dark"],
       "name": "theme_mode",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "member",
-        "expert",
-        "moderator",
-        "admin"
-      ],
+      "values": ["member", "expert", "moderator", "admin"],
       "name": "user_role",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "citizen",
-        "expert"
-      ],
+      "values": ["citizen", "expert"],
       "name": "member_type",
       "entityType": "enums",
       "schema": "public"
     },
     {
-      "values": [
-        "signed_up",
-        "profile_pending"
-      ],
+      "values": ["signed_up", "profile_pending"],
       "name": "waitlist_status",
       "entityType": "enums",
       "schema": "public"
@@ -2654,14 +2595,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_post_id_post_id_fkey",
@@ -2671,14 +2608,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "parent_id"
-      ],
+      "columns": ["parent_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_parent_id_comment_id_fkey",
@@ -2688,14 +2621,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "author_id"
-      ],
+      "columns": ["author_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "comment_author_id_user_profile_user_id_fkey",
@@ -2705,14 +2634,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "comment_id"
-      ],
+      "columns": ["comment_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_hashtag_comment_id_comment_id_fkey",
@@ -2722,14 +2647,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "hashtag_id"
-      ],
+      "columns": ["hashtag_id"],
       "schemaTo": "public",
       "tableTo": "hashtag",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_hashtag_hashtag_id_hashtag_id_fkey",
@@ -2739,14 +2660,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_mentions_user_id_user_profile_user_id_fkey",
@@ -2756,14 +2673,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "comment_id"
-      ],
+      "columns": ["comment_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "comment_mentions_comment_id_comment_id_fkey",
@@ -2773,14 +2686,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "uploader_id"
-      ],
+      "columns": ["uploader_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "media_uploader_id_user_profile_user_id_fkey",
@@ -2790,14 +2699,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "media_post_id_post_id_fkey",
@@ -2807,14 +2712,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "comment_id"
-      ],
+      "columns": ["comment_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "media_comment_id_comment_id_fkey",
@@ -2824,14 +2725,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "author_id"
-      ],
+      "columns": ["author_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "post_author_id_user_profile_user_id_fkey",
@@ -2841,14 +2738,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "category_id"
-      ],
+      "columns": ["category_id"],
       "schemaTo": "public",
       "tableTo": "category",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "post_category_id_category_id_fkey",
@@ -2858,14 +2751,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "post_hashtag_post_id_post_id_fkey",
@@ -2875,14 +2764,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "hashtag_id"
-      ],
+      "columns": ["hashtag_id"],
       "schemaTo": "public",
       "tableTo": "hashtag",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "post_hashtag_hashtag_id_hashtag_id_fkey",
@@ -2892,14 +2777,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "post_mentions_user_id_user_profile_user_id_fkey",
@@ -2909,14 +2790,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "post_mentions_post_id_post_id_fkey",
@@ -2926,14 +2803,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "reaction_user_id_user_profile_user_id_fkey",
@@ -2943,14 +2816,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "reaction_post_id_post_id_fkey",
@@ -2960,14 +2829,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "comment_id"
-      ],
+      "columns": ["comment_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "reaction_comment_id_comment_id_fkey",
@@ -2977,14 +2842,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "actor_id"
-      ],
+      "columns": ["actor_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "moderation_log_actor_id_user_profile_user_id_fkey",
@@ -2994,14 +2855,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "report_id"
-      ],
+      "columns": ["report_id"],
       "schemaTo": "public",
       "tableTo": "report",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "moderation_log_report_id_report_id_fkey",
@@ -3011,14 +2868,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "reporter_id"
-      ],
+      "columns": ["reporter_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "report_reporter_id_user_profile_user_id_fkey",
@@ -3028,14 +2881,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "post_id"
-      ],
+      "columns": ["post_id"],
       "schemaTo": "public",
       "tableTo": "post",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "report_post_id_post_id_fkey",
@@ -3045,14 +2894,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "comment_id"
-      ],
+      "columns": ["comment_id"],
       "schemaTo": "public",
       "tableTo": "comment",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "report_comment_id_comment_id_fkey",
@@ -3062,14 +2907,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "resolved_by"
-      ],
+      "columns": ["resolved_by"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "report_resolved_by_user_profile_user_id_fkey",
@@ -3079,14 +2920,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "blocks_user_id_user_profile_user_id_fkey",
@@ -3096,14 +2933,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "block_user_id"
-      ],
+      "columns": ["block_user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "blocks_block_user_id_user_profile_user_id_fkey",
@@ -3113,14 +2946,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "followers_user_id_user_profile_user_id_fkey",
@@ -3130,14 +2959,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "follows_user_id"
-      ],
+      "columns": ["follows_user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "followers_follows_user_id_user_profile_user_id_fkey",
@@ -3147,14 +2972,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_badge_user_id_user_profile_user_id_fkey",
@@ -3164,14 +2985,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "badge_id"
-      ],
+      "columns": ["badge_id"],
       "schemaTo": "public",
       "tableTo": "badge",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_badge_badge_id_badge_id_fkey",
@@ -3181,14 +2998,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "awarded_by"
-      ],
+      "columns": ["awarded_by"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "user_badge_awarded_by_user_profile_user_id_fkey",
@@ -3198,14 +3011,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_preferences_user_id_user_profile_user_id_fkey",
@@ -3215,14 +3024,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "neon_auth",
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "user_profile_user_id_user_id_fkey",
@@ -3232,14 +3037,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "waitlist_user_id"
-      ],
+      "columns": ["waitlist_user_id"],
       "schemaTo": "public",
       "tableTo": "waitlist_user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "invitation_waitlist_user_id_waitlist_user_id_fkey",
@@ -3249,14 +3050,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "invited_by_id"
-      ],
+      "columns": ["invited_by_id"],
       "schemaTo": "public",
       "tableTo": "user_profile",
-      "columnsTo": [
-        "user_id"
-      ],
+      "columnsTo": ["user_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "name": "invitation_invited_by_id_user_profile_user_id_fkey",
@@ -3265,10 +3062,7 @@
       "table": "invitation"
     },
     {
-      "columns": [
-        "comment_id",
-        "hashtag_id"
-      ],
+      "columns": ["comment_id", "hashtag_id"],
       "nameExplicit": false,
       "name": "comment_hashtag_pkey",
       "entityType": "pks",
@@ -3276,10 +3070,7 @@
       "table": "comment_hashtag"
     },
     {
-      "columns": [
-        "user_id",
-        "comment_id"
-      ],
+      "columns": ["user_id", "comment_id"],
       "nameExplicit": false,
       "name": "comment_mentions_pkey",
       "entityType": "pks",
@@ -3287,10 +3078,7 @@
       "table": "comment_mentions"
     },
     {
-      "columns": [
-        "post_id",
-        "hashtag_id"
-      ],
+      "columns": ["post_id", "hashtag_id"],
       "nameExplicit": false,
       "name": "post_hashtag_pkey",
       "entityType": "pks",
@@ -3298,10 +3086,7 @@
       "table": "post_hashtag"
     },
     {
-      "columns": [
-        "user_id",
-        "post_id"
-      ],
+      "columns": ["user_id", "post_id"],
       "nameExplicit": false,
       "name": "post_mentions_pkey",
       "entityType": "pks",
@@ -3309,10 +3094,7 @@
       "table": "post_mentions"
     },
     {
-      "columns": [
-        "user_id",
-        "badge_id"
-      ],
+      "columns": ["user_id", "badge_id"],
       "nameExplicit": false,
       "name": "user_badge_pkey",
       "entityType": "pks",
@@ -3320,9 +3102,7 @@
       "table": "user_badge"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "category_pkey",
       "schema": "public",
@@ -3330,9 +3110,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "comment_pkey",
       "schema": "public",
@@ -3340,9 +3118,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "hashtag_pkey",
       "schema": "public",
@@ -3350,9 +3126,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "media_pkey",
       "schema": "public",
@@ -3360,9 +3134,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "post_pkey",
       "schema": "public",
@@ -3370,9 +3142,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "reaction_pkey",
       "schema": "public",
@@ -3380,9 +3150,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "moderation_log_pkey",
       "schema": "public",
@@ -3390,9 +3158,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "report_pkey",
       "schema": "public",
@@ -3400,9 +3166,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "badge_pkey",
       "schema": "public",
@@ -3410,9 +3174,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "blocks_pkey",
       "schema": "public",
@@ -3420,9 +3182,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "followers_pkey",
       "schema": "public",
@@ -3430,9 +3190,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "nameExplicit": false,
       "name": "user_preferences_pkey",
       "schema": "public",
@@ -3440,9 +3198,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_profile_pkey",
       "schema": "public",
@@ -3450,9 +3206,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "invitation_pkey",
       "schema": "public",
@@ -3460,9 +3214,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "waitlist_user_pkey",
       "schema": "public",
@@ -3471,12 +3223,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "user_id",
-        "post_id",
-        "comment_id",
-        "emoji"
-      ],
+      "columns": ["user_id", "post_id", "comment_id", "emoji"],
       "nullsNotDistinct": true,
       "name": "reaction_user_target_emoji_uq",
       "entityType": "uniques",
@@ -3485,10 +3232,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "user_id",
-        "block_user_id"
-      ],
+      "columns": ["user_id", "block_user_id"],
       "nullsNotDistinct": false,
       "name": "blocks_pair_uq",
       "entityType": "uniques",
@@ -3497,10 +3241,7 @@
     },
     {
       "nameExplicit": true,
-      "columns": [
-        "user_id",
-        "follows_user_id"
-      ],
+      "columns": ["user_id", "follows_user_id"],
       "nullsNotDistinct": false,
       "name": "followers_pair_uq",
       "entityType": "uniques",
@@ -3509,9 +3250,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "slug"
-      ],
+      "columns": ["slug"],
       "nullsNotDistinct": false,
       "name": "category_slug_key",
       "schema": "public",
@@ -3520,9 +3259,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "label"
-      ],
+      "columns": ["label"],
       "nullsNotDistinct": false,
       "name": "hashtag_label_key",
       "schema": "public",
@@ -3531,9 +3268,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "s3_key"
-      ],
+      "columns": ["s3_key"],
       "nullsNotDistinct": false,
       "name": "media_s3_key_key",
       "schema": "public",
@@ -3542,9 +3277,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "slug"
-      ],
+      "columns": ["slug"],
       "nullsNotDistinct": false,
       "name": "badge_slug_key",
       "schema": "public",
@@ -3553,9 +3286,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "icon_key"
-      ],
+      "columns": ["icon_key"],
       "nullsNotDistinct": false,
       "name": "badge_icon_key_key",
       "schema": "public",
@@ -3564,9 +3295,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "nullsNotDistinct": false,
       "name": "user_profile_user_id_key",
       "schema": "public",
@@ -3575,9 +3304,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "username"
-      ],
+      "columns": ["username"],
       "nullsNotDistinct": false,
       "name": "user_profile_username_key",
       "schema": "public",
@@ -3586,9 +3313,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "token_hash"
-      ],
+      "columns": ["token_hash"],
       "nullsNotDistinct": false,
       "name": "invitation_token_hash_key",
       "schema": "public",
@@ -3597,9 +3322,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "name": "waitlist_user_email_key",
       "schema": "public",

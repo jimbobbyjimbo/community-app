@@ -16,18 +16,6 @@ export async function verifySession() {
   return { isAuth: true, userId, email };
 }
 
-export async function verifyEmail() {
-  'use cache: private';
-  cacheLife({ stale: 60 });
-  const { userId, email, verifiedEmail } = await getSession();
-
-  if (!userId) {
-    redirect('/auth/sign-in');
-  }
-
-  return { email, verifiedEmail };
-}
-
 export async function verifyAdmin() {
   'use cache: private';
   cacheLife({ stale: 60 });

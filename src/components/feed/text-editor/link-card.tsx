@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { MediumCard } from '@/components/feed/cards';
 import { XMark } from '@/components/icons';
 import type { LinkPreview } from '@/lib/types';
 import { assetUrl } from '@/utils/images';
@@ -15,9 +14,11 @@ type LinkCardPreviewProps = {
 export function LinkCardLoading() {
   return (
     <div className="mx-auto mb-2">
-      <MediumCard>
-        <p>Fetching a preview link...</p>
-      </MediumCard>
+      <div className="mx-2 flex flex-col rounded-md bg-white/5 p-4 lg:mx-4">
+        <div className="flex items-center justify-center gap-x-2 md:gap-x-4">
+          <p>Fetching a preview link...</p>
+        </div>
+      </div>
     </div>
   );
 }
