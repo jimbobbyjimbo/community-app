@@ -24,7 +24,7 @@ export function ResetForm({ token }: { token: string }) {
   };
 
   return (
-    <Form of={resetForm} onSubmit={handleReset} className="flex flex-col gap-4">
+    <Form of={resetForm} onSubmit={handleReset} className="flex w-full flex-col gap-4">
       <Field of={resetForm} path={['password']}>
         {(field) => (
           <TextInput

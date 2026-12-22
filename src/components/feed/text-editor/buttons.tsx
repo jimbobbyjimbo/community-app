@@ -153,7 +153,7 @@ export function ShowEditorBttn({
       type="button"
       onClick={onClickAction}
       className={cx(
-        'flex size-12 items-center justify-center rounded-full shadow-xl transition-colors duration-200 ease-out',
+        'flex size-12 items-center justify-center rounded-full border-2 border-white/80 shadow-lg/50 transition-colors duration-200 ease-out',
         button,
       )}
     >

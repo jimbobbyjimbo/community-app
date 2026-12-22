@@ -49,7 +49,7 @@ export function ForgotForm() {
   }, [state, forgotForm, toast]);
 
   return (
-    <Form of={forgotForm} onSubmit={handleReset} className="flex flex-col gap-4">
+    <Form of={forgotForm} onSubmit={handleReset} className="flex w-full flex-col gap-4">
       <Field of={forgotForm} path={['email']}>
         {(field) => (
           <TextInput

@@ -6,6 +6,7 @@ export const COLOURS = [
     tab: 'bg-amber-300',
     button: 'bg-amber-500 border-amber-500 hover:bg-amber-600 text-zinc-900',
     text: 'text-amber-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'Slate',
@@ -14,6 +15,7 @@ export const COLOURS = [
     tab: 'bg-teal-300',
     button: 'bg-teal-500 border-teal-500 hover:bg-teal-600 text-white',
     text: 'text-teal-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'Blue',
@@ -22,6 +24,7 @@ export const COLOURS = [
     tab: 'bg-yellow-400',
     button: 'bg-yellow-500 border-yellow-500 hover:bg-yellow-600 text-zinc-900',
     text: 'text-yellow-400',
+    base: 'text-zinc-100',
   },
   {
     name: 'Green',
@@ -30,6 +33,7 @@ export const COLOURS = [
     tab: 'bg-lime-300',
     button: 'bg-lime-500 border-lime-500 hover:bg-lime-600 text-zinc-900',
     text: 'text-lime-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'Pink',
@@ -38,6 +42,7 @@ export const COLOURS = [
     tab: 'bg-orange-300',
     button: 'bg-orange-500 border-orange-500 hover:bg-orange-600 text-zinc-900',
     text: 'text-orange-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'Purple',
@@ -46,6 +51,7 @@ export const COLOURS = [
     tab: 'bg-yellow-300',
     button: 'bg-yellow-500 border-yellow-500 hover:bg-yellow-600 text-zinc-900',
     text: 'text-yellow-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'Black',
@@ -54,14 +60,16 @@ export const COLOURS = [
     tab: 'bg-yellow-300',
     button: 'bg-yellow-500 border-yellow-500 hover:bg-yellow-600 text-black',
     text: 'text-yellow-300',
+    base: 'text-zinc-100',
   },
   {
     name: 'White',
     value: 'white',
-    gradient: 'from-white to-zinc-200',
-    tab: 'bg-teal-600',
-    button: 'bg-teal-700 border-teal-700 hover:bg-teal-800 text-white',
-    text: 'text-teal-600',
+    gradient: 'from-neutral-200 to-white',
+    tab: 'bg-black',
+    button: 'bg-neutral-800 border-neutral-800 hover:bg-black text-white',
+    text: 'text-neutral-800',
+    base: 'text-zinc-800',
   },
 ] as const;
 

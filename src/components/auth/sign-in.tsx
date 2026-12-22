@@ -25,7 +25,7 @@ export function SignInForm() {
   };
 
   return (
-    <Form of={signInForm} onSubmit={handleSignIn} className="flex flex-col gap-4">
+    <Form of={signInForm} onSubmit={handleSignIn} className="flex w-full flex-col gap-4">
       <Field of={signInForm} path={['email']}>
         {(field) => (
           <TextInput
@@ -51,7 +51,13 @@ export function SignInForm() {
         )}
       </Field>
       <aside className="text-sm">
-        Forgot password? Reset it <Link href="/auth/forgot-password">here</Link>
+        Forgot password? Reset it{' '}
+        <Link
+          href="/auth/forgot-password"
+          className="font-semibold text-yellow-300 transition-colors duration-200 ease-out hover:text-yellow-400"
+        >
+          here
+        </Link>
       </aside>
       <button
         type="submit"
