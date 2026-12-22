@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './ui.css';
 
+@plugin "@tailwindcss/typography";
+
 @theme inline {
   --font-sans: var(--font-source-sans);
   --font-serif: var(--font-recursive);
