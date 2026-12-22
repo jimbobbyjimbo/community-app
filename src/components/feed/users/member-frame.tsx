@@ -13,7 +13,7 @@ export async function MemberFrame({ props }: { props: PageProps<'/feed/members/[
   await verifySession();
   const prefs = await getUserPrefs();
 
-  const { text, tab } = getColour(prefs.colourScheme);
+  const { text } = getColour(prefs.colourScheme);
 
   const { username } = await props.params;
   const member = await getMember(username);

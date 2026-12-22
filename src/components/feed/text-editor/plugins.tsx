@@ -83,12 +83,14 @@ export function TypeaheadPlugin({ trigger, searchAction, createNodeAction }: Pro
       ) =>
         anchorElementRef.current && options.length
           ? createPortal(
-              <ul className="absolute z-20 mt-6 overflow-hidden rounded-md bg-white px-1 py-1 text-sm text-nowrap shadow-lg outline-1 outline-slate-200 dark:bg-slate-800 dark:outline-slate-600">
+              <div className="absolute z-20 mt-6 overflow-hidden rounded-md bg-white px-1 py-1 text-sm text-nowrap shadow-lg outline-1 outline-slate-200 dark:bg-slate-800 dark:outline-slate-600">
                 {options.map((option, i) => (
-                  <li
+                  <div
+                    role="listitem"
                     key={option.key}
+                    id={`typeahead-item-${i}`}
                     ref={option.setRefElement}
-                    role="option"
+                    tabIndex={i - 1}
                     aria-selected={selectedIndex === i}
                     onMouseEnter={() => setHighlightedIndex(i)}
                     onClick={() => {
@@ -96,15 +98,15 @@ export function TypeaheadPlugin({ trigger, searchAction, createNodeAction }: Pro
                       selectOptionAndCleanUp(option);
                     }}
                     className={`cursor-pointer px-4 py-1.5 ${
-                      selectedIndex === i ? 'rounded-sm bg-teal-300 dark:bg-teal-700' : ''
+                      selectedIndex === i ? 'rounded-sm bg-zinc-200 dark:bg-zinc-800' : ''
                     }`}
                   >
                     {trigger}
                     {option.label}
-                    {option.isNew && <span className="ml-2 text-teal-200">(new tag)</span>}
-                  </li>
+                    {option.isNew && <span className="ml-2 text-teal-400">(new tag)</span>}
+                  </div>
                 ))}
-              </ul>,
+              </div>,
               anchorElementRef.current,
             )
           : null
