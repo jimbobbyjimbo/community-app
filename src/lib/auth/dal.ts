@@ -1,41 +1,28 @@
 import { cacheLife } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { cache } from 'react';
 import 'server-only';
 
 import { dbr } from '@/db/drizzle';
 
 import { getSession } from './session';
 
-export const verifySession = cache(async () => {
+export async function verifySession() {
   'use cache: private';
   cacheLife({ expire: 60 });
-  const { userId } = await getSession();
+  const { userId, email } = await getSession();
 
   if (!userId) redirect('/auth/sign-in');
 
-  return { isAuth: true, userId };
-});
+  return { isAuth: true, userId, email };
+}
 
-export const verifyEmail = cache(async () => {
-  'use cache: private';
-  cacheLife({ stale: 60 });
-  const { userId, email, verifiedEmail } = await getSession();
-
-  if (!userId) {
-    redirect('/auth/sign-in');
-  }
-
-  return { email, verifiedEmail };
-});
-
-export async function verifyAdmin(): Promise<boolean> {
+export async function verifyAdmin() {
   'use cache: private';
   cacheLife({ stale: 60 });
   const { userId } = await getSession();
 
   if (!userId) {
-    redirect('/auth/sign-in');
+    redirect('/feed');
   }
 
   const profile = await dbr.query.userProfile.findFirst({
@@ -43,5 +30,9 @@ export async function verifyAdmin(): Promise<boolean> {
     columns: { role: true },
   });
 
-  return profile?.role === 'admin';
+  if (profile?.role !== 'admin') {
+    redirect('/auth/sign-in');
+  }
+
+  return { isAdmin: true, userId };
 }

@@ -54,7 +54,7 @@ export async function updatePrefs(action: PrefAction): Promise<Result> {
     .values({ userId, ...patch })
     .onConflictDoUpdate({ target: userPreferences.userId, set: patch });
 
-  updateUserPrefs().catch(console.error);
+  await updateUserPrefs();
 
   return { ok: true };
 }

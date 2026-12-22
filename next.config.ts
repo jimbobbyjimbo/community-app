@@ -8,6 +8,7 @@ const { hostname } = new URL(endpoint);
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  reactCompiler: true,
   agentRules: false,
   experimental: {
     agentUpgrade: false,
@@ -30,27 +31,6 @@ const nextConfig: NextConfig = {
         search: '',
       },
     ],
-  },
-  async headers() {
-    return [
-      {
-        source: '/webhooks/:path*',
-        headers: [
-          {
-            key: 'Access-Control-Allow-Origin',
-            value: 'legacy-cobalt-magnetize.ngrok-free.dev',
-          },
-          {
-            key: 'Access-Control-Allow-Methods',
-            value: 'GET, POST, OPTIONS',
-          },
-          {
-            key: 'Access-Control-Allow-Headers',
-            value: 'Content-Type, Authorization',
-          },
-        ],
-      },
-    ];
   },
 };
 

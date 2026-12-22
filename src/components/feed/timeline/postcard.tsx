@@ -1,10 +1,9 @@
-import { formatDistanceToNow } from 'date-fns';
-import { io } from 'next/cache';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { LinkCardPost } from '@/components/feed/text-editor/link-card';
 import type { FeedPost } from '@/data/feed/posts';
+import { setDatePosted } from '@/lib/helpers/dates';
 import type { LinkPreview } from '@/lib/types';
 
 import { CommentList } from './comments/comment-list';
@@ -17,11 +16,6 @@ function isPreview(preview: unknown): preview is LinkPreview {
     preview !== null &&
     typeof (preview as LinkPreview).url === 'string'
   );
-}
-
-async function setDatePosted(date: Date) {
-  await io();
-  return formatDistanceToNow(date, { addSuffix: true });
 }
 
 export function Postcard({ post }: { post: FeedPost }) {

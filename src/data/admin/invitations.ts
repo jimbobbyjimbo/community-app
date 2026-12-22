@@ -1,11 +1,7 @@
-import { cacheTag } from 'next/cache';
-
 import { dbr } from '@/db/drizzle';
 import 'server-only';
 
 export async function getInvitations() {
-  'use cache';
-  cacheTag('invitations');
   const invites = await dbr.query.invitation.findMany({
     columns: {
       id: true,

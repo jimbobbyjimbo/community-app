@@ -20,16 +20,18 @@ export function MainPost({ colour, children }: { colour: Colour; children: React
         <div className="mx-auto min-h-full max-w-3xl pr-3">{children}</div>
       </main>
       <div className="shrink-0">
-        <div className="absolute bottom-2 left-2 w-92 md:bottom-4 md:left-4 md:w-2xl lg:w-3xl">
-          {showEditor ? (
-            <EditorCard
-              gradient={gradient}
-              button={button}
-              onClickAction={() => setShowEditor(false)}
-            />
-          ) : (
-            <ShowEditorBttn button={button} onClickAction={() => setShowEditor(true)} />
-          )}
+        <div className="absolute bottom-2 left-2 w-80 sm:w-lg md:bottom-4 md:left-4 md:w-2xl lg:w-3xl">
+          <EditorCard
+            gradient={gradient}
+            button={button}
+            showEditor={showEditor}
+            onClickAction={() => setShowEditor(false)}
+          />
+          <ShowEditorBttn
+            button={button}
+            showEditor={showEditor}
+            onClickAction={() => setShowEditor(true)}
+          />
         </div>
       </div>
     </div>

@@ -2,15 +2,15 @@
 
 import { $createHashtagNode } from '@lexical/hashtag';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 
 import { CommentButton } from '@/components/feed/text-editor/buttons';
 import { TypeaheadPlugin } from '@/components/feed/text-editor/plugins';
 import { TooltipPopover } from '@/components/global/tooltip';
 import { CommentLines, Paperclip } from '@/components/icons';
-import { $createMentionNode } from '@/data/feed/mentions';
-import { EditorExtension } from '@/lib/editor/extensions';
+import { $createMentionNode, EditorExtension } from '@/lib/editor/extensions';
 import { searchTags, searchUsers } from '@/lib/editor/suggestions';
+
+import { PersistentComposer } from '../../text-editor/wrapper';
 
 export function CommentIcon({
   openEditorAction,
@@ -36,7 +36,7 @@ export function CommentIcon({
 export function CommentEditor({ postId, ref }: { postId: string; ref: React.Ref<HTMLDivElement> }) {
   return (
     <div className="min-w-0 flex-1" ref={ref}>
-      <LexicalExtensionComposer extension={EditorExtension} contentEditable={null}>
+      <PersistentComposer extension={EditorExtension}>
         <div className="relative rounded-md outline-1 -outline-offset-1 outline-zinc-200 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-indigo-500 dark:outline-zinc-800 dark:focus-within:outline-indigo-400">
           <div className="relative">
             <ContentEditable
@@ -84,7 +84,7 @@ export function CommentEditor({ postId, ref }: { postId: string; ref: React.Ref<
             </div>
           </div>
         </div>
-      </LexicalExtensionComposer>
+      </PersistentComposer>
     </div>
   );
 }

@@ -8,7 +8,7 @@ async function getThisYear() {
 export async function Footer() {
   const year = await getThisYear();
   return (
-    <div className="flex shrink-0 items-center justify-between">
+    <div className="flex shrink-0 flex-col items-center justify-between gap-2 sm:flex-row">
       <p className="text-xs text-pretty text-zinc-100">
         &copy; {`${year} The Plankton Project. All rights reserved.`}
       </p>

@@ -75,10 +75,7 @@ export const notifications = table(
       .uuid('user_id')
       .notNull()
       .references(() => userProfile.userId, { onDelete: 'cascade' }),
-    actorId: t
-      .uuid('actor_id')
-      .notNull()
-      .references(() => userProfile.userId, { onDelete: 'set null' }),
+    actorId: t.uuid('actor_id').references(() => userProfile.userId, { onDelete: 'set null' }),
     postId: t.uuid('post_id').references(() => post.id, { onDelete: 'cascade' }),
     commentId: t.uuid('comment_id').references(() => comment.id, { onDelete: 'cascade' }),
     readAt: t.timestamp('read_at', tz),

@@ -33,7 +33,6 @@ export const SignInSchema = v.object({
   ),
   password: v.pipe(
     v.string(),
-    v.trim(),
     v.nonEmpty('Please enter your password.'),
     v.minLength(8, 'Your password is made of more than 8 characters.'),
     v.maxLength(128, 'This is too long.'),
@@ -94,3 +93,33 @@ export type VerifyActionState = {
   message?: string;
   errors?: Partial<Record<'otp', [string, ...string[]]>>;
 } | null;
+
+export const ForgotPasswordSchema = v.object({
+  email: v.pipe(
+    v.string(),
+    v.trim(),
+    v.toLowerCase(),
+    v.nonEmpty('Please enter your email.'),
+    v.email('Please enter a valid email address.'),
+  ),
+});
+
+export type ForgotInput = v.InferInput<typeof ForgotPasswordSchema>;
+export type ForgotOutput = v.InferOutput<typeof ForgotPasswordSchema>;
+
+export type ForgotActionState = {
+  ok?: boolean;
+  message?: string;
+  errors?: Partial<Record<'email', [string, ...string[]]>>;
+} | null;
+
+export const ResetPasswordSchema = v.object({
+  password: v.pipe(
+    v.string(),
+    v.nonEmpty('Please enter a new password.'),
+    v.minLength(8, 'Your password must be at least 8 characters.'),
+    v.maxLength(128, 'Your password must be 128 characters or fewer.'),
+  ),
+});
+
+export type ResetOutput = v.InferOutput<typeof ResetPasswordSchema>;

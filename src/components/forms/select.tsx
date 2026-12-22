@@ -51,7 +51,7 @@ export function SelectInput({
       >
         <Select.Label>{label}</Select.Label>
         <Select.Trigger className="grid w-full cursor-default grid-cols-1 rounded-md py-1.5 pr-2 pl-3 text-left text-white outline-1 -outline-offset-1 outline-teal-500 focus:outline-teal-300 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:text-sm/6">
-          <Select.Value className="col-start-1 row-start-1" placeholder="I fucking hate this">
+          <Select.Value className="col-start-1 row-start-1" placeholder={placeholder}>
             {(value) => {
               const item = items.find((i) => i.value === value);
               if (!item) return placeholder;

@@ -18,3 +18,19 @@ export function SignOut() {
     </Menu.Item>
   );
 }
+
+export function SignOutMobile() {
+  async function handleSignOut() {
+    await signout();
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => handleSignOut()}
+      className="flex w-full cursor-pointer items-center justify-start gap-x-1 rounded-sm bg-transparent p-1 font-medium text-zinc-600 transition-all duration-200 ease-in-out hover:bg-zinc-300 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+    >
+      Sign Out
+    </button>
+  );
+}

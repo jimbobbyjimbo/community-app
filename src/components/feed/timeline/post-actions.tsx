@@ -5,6 +5,7 @@ import { startTransition, useEffect, useOptimistic, useRef, useState } from 'rea
 
 import { addPostReaction } from '@/actions/auth/reactions';
 import type { ReactionSummary } from '@/data/feed/reactions';
+import { useToastActions } from '@/lib/hooks/toast-hook';
 
 import { CommentEditor, CommentIcon } from './comments/comment-editor';
 import { Reaction, ReactionIcon } from './reaction-editor';
@@ -18,6 +19,8 @@ export function PostActions({
 }) {
   const emojiRef = useRef<HTMLDivElement>(null);
   const commentRef = useRef<HTMLDivElement>(null);
+
+  const toast = useToastActions();
 
   const [initialReactions, setInitialReactions] = useState(reactions);
   const [viewCommentEditor, setViewCommentEditor] = useState(false);
@@ -72,8 +75,18 @@ export function PostActions({
     if (reactions.some((r) => r.emoji === emoji && r.mine)) return;
     startTransition(async () => {
       addOptimisticEmoji(emoji);
-      const fresh = await addPostReaction(postId, emoji);
-      startTransition(() => setInitialReactions(fresh));
+      try {
+        const fresh = await addPostReaction(postId, emoji);
+        startTransition(() => setInitialReactions(fresh));
+      } catch (err) {
+        console.error(err);
+        toast.current.add({
+          type: 'error',
+          title: "That reaction didn't save",
+          description: 'Your emoji is still here, so please try again.',
+        });
+        return;
+      }
     });
   }
 

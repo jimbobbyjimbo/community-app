@@ -10,14 +10,22 @@ import { Editor } from './editor';
 export function EditorCard({
   gradient,
   button,
+  showEditor,
   onClickAction,
 }: {
   gradient: string;
   button: string;
+  showEditor: boolean;
   onClickAction: (e: React.MouseEvent) => void;
 }) {
   return (
-    <div className={cx('flex w-full rounded-lg border border-white/60 bg-linear-to-br', gradient)}>
+    <div
+      className={cx(
+        'w-full rounded-lg border border-white/60 bg-linear-to-br',
+        gradient,
+        showEditor ? 'flex' : 'hidden',
+      )}
+    >
       <div className="absolute top-2 right-2 z-10">
         <button
           type="button"

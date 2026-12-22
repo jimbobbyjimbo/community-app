@@ -3,36 +3,55 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import cx from 'classix';
 import { $createParagraphNode, $getRoot } from 'lexical';
+import { unstable_rethrow } from 'next/navigation';
 import { useTransition } from 'react';
 
 import { createComment } from '@/actions/auth/comments';
 import { createPost, publishPost, updatePost } from '@/actions/auth/post';
 import { MessageDots } from '@/components/icons';
+import { useToastActions } from '@/lib/hooks/toast-hook';
 import { getColour, type Colour } from '@/utils/colours';
 
-export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; button: string }) {
+function useSubmit(action: (content: string) => Promise<void>, clearAfter = true) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
+  const toast = useToastActions();
+
+  function submit() {
+    const state = editor.getEditorState();
+    if (state.read(() => $getRoot().getTextContent().trim() === '')) return;
+
+    startTransition(async () => {
+      try {
+        await action(JSON.stringify(state.toJSON()));
+      } catch (err) {
+        unstable_rethrow(err);
+        console.error(err);
+        toast.current.add({
+          type: 'error',
+          title: "That didn't save",
+          description: 'Your text is still here, so please try again.',
+        });
+        return;
+      }
+
+      if (clearAfter) editor.update(() => $getRoot().clear().append($createParagraphNode()));
+    });
+  }
+
+  return { pending, submit };
+}
+
+export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; button: string }) {
+  const { pending, submit } = useSubmit((content) =>
+    createPost(content, withLinkCard, 'published'),
+  );
 
   return (
     <button
       type="button"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          if (editor.getEditorState().read(() => $getRoot().getTextContent().trim() === '')) return;
-
-          await createPost(
-            JSON.stringify(editor.getEditorState().toJSON()),
-            withLinkCard,
-            'published',
-          );
-
-          editor.update(() => {
-            $getRoot().clear().append($createParagraphNode());
-          });
-        })
-      }
+      onClick={submit}
       className={cx(
         'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm',
         button,
@@ -44,24 +63,12 @@ export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; bu
 }
 
 export function SaveButton({ withLinkCard }: { withLinkCard: boolean }) {
-  const [editor] = useLexicalComposerContext();
-  const [pending, startTransition] = useTransition();
-
+  const { pending, submit } = useSubmit((content) => createPost(content, withLinkCard, 'draft'));
   return (
     <button
       type="button"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          if (editor.getEditorState().read(() => $getRoot().getTextContent().trim() === '')) return;
-
-          await createPost(JSON.stringify(editor.getEditorState().toJSON()), withLinkCard, 'draft');
-
-          editor.update(() => {
-            $getRoot().clear().append($createParagraphNode());
-          });
-        })
-      }
+      onClick={submit}
       className="inline-flex cursor-pointer items-center rounded-md border border-white/60 px-2 py-1 text-xs font-medium text-white/60 transition-colors duration-200 ease-in-out hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm"
     >
       {pending ? 'Saving…' : 'Save'}
@@ -70,8 +77,7 @@ export function SaveButton({ withLinkCard }: { withLinkCard: boolean }) {
 }
 
 export function CommentButton({ postId, colour }: { postId: string; colour?: Colour }) {
-  const [editor] = useLexicalComposerContext();
-  const [pending, startTransition] = useTransition();
+  const { pending, submit } = useSubmit((content) => createComment(postId, content));
 
   const { button } = getColour(colour ?? 'slate');
 
@@ -79,19 +85,7 @@ export function CommentButton({ postId, colour }: { postId: string; colour?: Col
     <button
       type="button"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          if (editor.getEditorState().read(() => $getRoot().getTextContent().trim() === '')) return;
-
-          const comment = JSON.stringify(editor.getEditorState().toJSON());
-
-          await createComment(postId, comment);
-
-          editor.update(() => {
-            $getRoot().clear().append($createParagraphNode());
-          });
-        })
-      }
+      onClick={submit}
       className={cx(
         'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm',
         button,
@@ -103,20 +97,15 @@ export function CommentButton({ postId, colour }: { postId: string; colour?: Col
 }
 
 export function UpdateButton({ postId, withLinkCard }: { postId: string; withLinkCard: boolean }) {
-  const [editor] = useLexicalComposerContext();
-  const [pending, startTransition] = useTransition();
-
+  const { pending, submit } = useSubmit(
+    (content) => updatePost(postId, content, withLinkCard),
+    false,
+  );
   return (
     <button
       type="button"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          if (editor.getEditorState().read(() => $getRoot().getTextContent().trim() === '')) return;
-
-          await updatePost(postId, JSON.stringify(editor.getEditorState().toJSON()), withLinkCard);
-        })
-      }
+      onClick={submit}
       className="inline-flex cursor-pointer items-center rounded-md border border-white/60 px-2 py-1 text-xs font-medium text-white/60 transition-colors duration-200 ease-in-out hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm"
     >
       {pending ? 'Saving...' : 'Save'}
@@ -133,8 +122,7 @@ export function PostDraftButton({
   withLinkCard: boolean;
   colour?: Colour;
 }) {
-  const [editor] = useLexicalComposerContext();
-  const [pending, startTransition] = useTransition();
+  const { pending, submit } = useSubmit((content) => publishPost(postId, content, withLinkCard));
 
   const { button } = getColour(colour ?? 'slate');
 
@@ -142,17 +130,7 @@ export function PostDraftButton({
     <button
       type="button"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          if (editor.getEditorState().read(() => $getRoot().getTextContent().trim() === '')) return;
-
-          await publishPost(postId, JSON.stringify(editor.getEditorState().toJSON()), withLinkCard);
-
-          editor.update(() => {
-            $getRoot().clear().append($createParagraphNode());
-          });
-        })
-      }
+      onClick={submit}
       className={cx(
         'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm',
         button,
@@ -165,9 +143,11 @@ export function PostDraftButton({
 
 export function ShowEditorBttn({
   button,
+  showEditor,
   onClickAction,
 }: {
   button: string;
+  showEditor: boolean;
   onClickAction: (e: React.MouseEvent) => void;
 }) {
   return (
@@ -175,8 +155,9 @@ export function ShowEditorBttn({
       type="button"
       onClick={onClickAction}
       className={cx(
-        'flex size-12 items-center justify-center rounded-full shadow-xl transition-colors duration-200 ease-out',
+        'flex size-12 items-center justify-center rounded-full border-2 border-white/80 shadow-lg/50 transition-colors duration-200 ease-out',
         button,
+        showEditor ? 'hidden' : 'flex',
       )}
     >
       <span className="sr-only">Close editor</span>

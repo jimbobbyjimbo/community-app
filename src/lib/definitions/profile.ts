@@ -25,7 +25,7 @@ export const ProfileSchema = v.object({
     v.regex(USERNAME_REGEX, 'Usernames can only contain letters, numbers, hyphens and underscores'),
   ),
   // Optional with '' default: untouched empty fields arrive as undefined from Formisch.
-  bio: v.optional(v.string(), ''),
+  bio: v.optional(v.pipe(v.string(), v.maxLength(80, 'Maximum of 80 characters')), ''),
   region: v.optional(v.string(), ''),
 });
 

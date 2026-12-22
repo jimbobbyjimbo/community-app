@@ -1,5 +1,14 @@
 export const SIDEBAR = ['wide', 'narrow'] as const;
-export const COLOUR_SCHEMES = ['teal', 'slate', 'blue', 'green', 'pink', 'purple'] as const;
+export const COLOUR_SCHEMES = [
+  'teal',
+  'slate',
+  'blue',
+  'green',
+  'pink',
+  'purple',
+  'black',
+  'white',
+] as const;
 export const THEME_MODES = ['system', 'light', 'dark'] as const;
 export const MOTION_PREFS = ['system', 'reduce', 'full'] as const;
 export const FONT_SIZES = ['small', 'regular', 'large', 'extraLarge'] as const;
@@ -24,15 +33,14 @@ export type PrefAction =
   | { type: 'mute'; until: Date | null } // null = indefinite
   | { type: 'unmute' };
 
-export const DEFAULT_PREFS: UserPrefs = {
-  sidebar: 'wide',
-  colourScheme: 'slate',
-  themeMode: 'system',
-  motionPref: 'system',
-  fontSize: 'regular',
-  muted: false,
-  mutedUntil: null,
-};
+export type PrefType =
+  | 'sidebar'
+  | 'colourScheme'
+  | 'themeMode'
+  | 'motionPref'
+  | 'fontSize'
+  | 'muted'
+  | 'mutedUntil';
 
 export const cookieName = (key: SettableKey) => `pref-${key}`;
 
