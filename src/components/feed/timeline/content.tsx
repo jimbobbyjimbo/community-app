@@ -28,11 +28,14 @@ export function renderNode(node: LexNode, key: number): ReactNode {
         </p>
       );
     case 'heading': {
-      const H = (['h2', 'h3', 'h4'].includes(node.tag ?? '') ? node.tag : 'h3') as
-        | 'h2'
-        | 'h3'
-        | 'h4';
-      return <H key={key}>{kids}</H>;
+      return (
+        <p
+          key={key}
+          className="m-0 font-serif text-xs/5 font-bold text-zinc-800 sm:text-sm/relaxed dark:text-zinc-50"
+        >
+          {kids}
+        </p>
+      );
     }
     case 'quote':
       return <blockquote key={key}>{kids}</blockquote>;
@@ -43,13 +46,18 @@ export function renderNode(node: LexNode, key: number): ReactNode {
     case 'hashtag': {
       const tag = (node.text ?? '').replace(/^#/, '');
       return (
-        <Link
-          key={key}
-          href={`/feed?tag=${encodeURIComponent(tag.toLowerCase())}`}
-          className="px-0.5 font-medium text-teal-600 dark:text-teal-400"
-        >
+        /* REPLACE WHEN TAGS ARE FIXED
+          <Link
+            key={key}
+            href={`/feed?tag=${encodeURIComponent(tag.toLowerCase())}`}
+            className="px-0.5 font-medium text-teal-600 dark:text-teal-400"
+          >
+            #{tag}
+          </Link>
+        */
+        <span key={key} className="px-0.5 font-medium text-teal-600 dark:text-teal-400">
           #{tag}
-        </Link>
+        </span>
       );
     }
     case 'autolink':
@@ -88,11 +96,14 @@ export function renderNodeSmall(node: LexNode, key: number): ReactNode {
         </p>
       );
     case 'heading': {
-      const H = (['h2', 'h3', 'h4'].includes(node.tag ?? '') ? node.tag : 'h3') as
-        | 'h2'
-        | 'h3'
-        | 'h4';
-      return <H key={key}>{kids}</H>;
+      return (
+        <p
+          key={key}
+          className="text-bold m-0 font-serif text-xs/5 text-zinc-800 sm:text-sm/relaxed dark:text-zinc-50"
+        >
+          {kids}
+        </p>
+      );
     }
     case 'quote':
       return <blockquote key={key}>{kids}</blockquote>;
@@ -103,13 +114,18 @@ export function renderNodeSmall(node: LexNode, key: number): ReactNode {
     case 'hashtag': {
       const tag = (node.text ?? '').replace(/^#/, '');
       return (
-        <Link
-          key={key}
-          href={`/feed?tag=${encodeURIComponent(tag.toLowerCase())}`}
-          className="px-0.5 font-medium text-teal-600 dark:text-teal-400"
-        >
+        /* REPLACE WHEN TAGS ARE FIXED
+          <Link
+            key={key}
+            href={`/feed?tag=${encodeURIComponent(tag.toLowerCase())}`}
+            className="px-0.5 font-medium text-teal-600 dark:text-teal-400"
+          >
+            #{tag}
+          </Link>
+        */
+        <span key={key} className="px-0.5 font-medium text-teal-600 dark:text-teal-400">
           #{tag}
-        </Link>
+        </span>
       );
     }
     case 'mention':

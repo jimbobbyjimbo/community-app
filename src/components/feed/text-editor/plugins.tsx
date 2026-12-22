@@ -103,7 +103,11 @@ export function TypeaheadPlugin({ trigger, searchAction, createNodeAction }: Pro
                   >
                     {trigger}
                     {option.label}
-                    {option.isNew && <span className="ml-2 text-teal-400">(new tag)</span>}
+                    {option.isNew && (
+                      <span className="ml-2 font-bold text-teal-800 dark:text-teal-200">
+                        &mdash; new tag
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>,
