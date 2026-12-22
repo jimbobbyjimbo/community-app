@@ -143,9 +143,11 @@ export function PostDraftButton({
 
 export function ShowEditorBttn({
   button,
+  showEditor,
   onClickAction,
 }: {
   button: string;
+  showEditor: boolean;
   onClickAction: (e: React.MouseEvent) => void;
 }) {
   return (
@@ -155,6 +157,7 @@ export function ShowEditorBttn({
       className={cx(
         'flex size-12 items-center justify-center rounded-full border-2 border-white/80 shadow-lg/50 transition-colors duration-200 ease-out',
         button,
+        showEditor ? 'hidden' : 'flex',
       )}
     >
       <span className="sr-only">Close editor</span>

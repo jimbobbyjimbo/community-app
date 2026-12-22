@@ -73,7 +73,6 @@ function RejectButton({ id }: { id: string }) {
 }
 
 export function ActionButtons({ id, status }: { id: string; status: string }) {
-  if (status === 'invite_sent') return <InvitedLabel />;
   if (status === 'rejected') return <RejectedLabel />;
 
   if (status === 'invite_sent')
@@ -86,7 +85,7 @@ export function ActionButtons({ id, status }: { id: string; status: string }) {
 
   return (
     <div className="flex gap-1">
-      <InviteButton id={id} label="Resend" />
+      <InviteButton id={id} label="Invite" />
       <RejectButton id={id} />
     </div>
   );

@@ -121,7 +121,7 @@ export async function createPost(serialized: string, withLinkCard: boolean, stat
     }),
   );
 
-  revalidatePath(status === 'draft' ? '/drafts' : '/feed');
+  revalidatePath(status === 'draft' ? '/feed/drafts' : '/feed');
 }
 
 async function saveDraft(
@@ -166,11 +166,11 @@ async function saveDraft(
 
 export async function publishPost(postId: string, serialized: string, withLinkCard: boolean) {
   await saveDraft(postId, serialized, withLinkCard, true);
-  revalidatePath('/drafts');
+  revalidatePath('/feed/drafts');
   revalidatePath('/feed'); // #3
 }
 
 export async function updatePost(postId: string, serialized: string, withLinkCard: boolean) {
   await saveDraft(postId, serialized, withLinkCard, false);
-  revalidatePath('/drafts');
+  revalidatePath('/feed/drafts');
 }

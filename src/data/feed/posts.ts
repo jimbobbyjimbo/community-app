@@ -1,5 +1,5 @@
-import 'server-only';
 import { sql } from 'drizzle-orm';
+import 'server-only';
 
 import { authorColumns, avatar } from '@/data/storage/avatar';
 import { dbr } from '@/db/drizzle';
@@ -97,7 +97,7 @@ export async function getDraftPage(userId: string) {
       content: true,
       linkPreview: true,
       createdAt: true,
-      isPinned: true,
+      updatedAt: true,
     },
     with: {
       hashtags: { columns: { label: true } },

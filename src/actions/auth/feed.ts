@@ -1,6 +1,6 @@
 'use server';
 
-import { getFeedPage } from '@/data/feed/posts';
+import { getDraftPage, getFeedPage } from '@/data/feed/posts';
 import { verifySession } from '@/lib/auth/dal';
 import { readCapped, safeFetch } from '@/lib/auth/safe-fetch';
 import { OgMetadata, parseOpenGraph } from '@/utils/metadata';
@@ -46,4 +46,9 @@ export async function loadInitialPosts() {
 export async function loadMorePosts(cursor: string) {
   const { userId } = await verifySession();
   return getFeedPage(userId, cursor);
+}
+
+export async function loadDraftPosts() {
+  const { userId } = await verifySession();
+  return getDraftPage(userId);
 }

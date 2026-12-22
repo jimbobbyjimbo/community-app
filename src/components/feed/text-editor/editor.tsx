@@ -2,7 +2,6 @@
 
 import { $createHashtagNode } from '@lexical/hashtag';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { defineExtension } from 'lexical';
 import { useMemo, useState, type ReactNode } from 'react';
 
@@ -13,6 +12,7 @@ import { useLinkPreview } from '@/lib/hooks/editor-hooks';
 import { LinkCardLoading, LinkCardPreview } from './link-card';
 import { FirstLinkPlugin, TypeaheadPlugin } from './plugins';
 import { Uploads } from './uploads';
+import { PersistentComposer } from './wrapper';
 
 type EditorProps = {
   initialContent?: string;
@@ -37,7 +37,7 @@ export function Editor({ initialContent, action }: EditorProps) {
 
   return (
     <div className="w-full flex-1">
-      <LexicalExtensionComposer extension={extension} contentEditable={null}>
+      <PersistentComposer extension={extension}>
         <div className="relative rounded-md focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-indigo-400 sm:mx-0">
           <div className="relative">
             <ContentEditable
@@ -82,7 +82,7 @@ export function Editor({ initialContent, action }: EditorProps) {
             </div>
           </div>
         </div>
-      </LexicalExtensionComposer>
+      </PersistentComposer>
     </div>
   );
 }

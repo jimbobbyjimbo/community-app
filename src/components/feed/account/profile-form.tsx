@@ -162,7 +162,7 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
             <TextArea
               {...field.props}
               input={field.input}
-              label="Biography"
+              label="Biography (max. 80 characters)"
               showlabel="true"
               errors={field.errors}
             />
