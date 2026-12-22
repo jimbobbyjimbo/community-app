@@ -1,4 +1,4 @@
-[!Plankton Project Community](https://br-cold-waterfall-bh0040a5.storage.c-10.eu-central-1.aws.neon.tech/assets/brand/github-readme.png)
+![Plankton Project Community](https://br-cold-waterfall-bh0040a5.storage.c-10.eu-central-1.aws.neon.tech/assets/brand/github-readme.png)
 
 # The Plankton Project Community App
 
