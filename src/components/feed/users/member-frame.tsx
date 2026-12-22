@@ -41,7 +41,7 @@ export async function MemberFrame({ props }: { props: PageProps<'/feed/members/[
             </div>
           </div>
         </div>
-        <div className="w-full rounded-md bg-black/30 p-4">{member.bio}</div>
+        <div className="w-full rounded-md bg-black/30 p-4 whitespace-pre-line">{member.bio}</div>
       </div>
     </div>
   );

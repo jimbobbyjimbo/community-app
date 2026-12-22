@@ -13,6 +13,7 @@ import type { ExtUserProfile } from '@/data/user-profile';
 import type { ProfileActionState } from '@/lib/definitions/profile';
 import { ProfileSchema } from '@/lib/definitions/profile';
 import { IMAGE_MIME_TYPES } from '@/utils/files';
+import { BIO_MAX, REGION_MAX, USERNAME_MAX } from '@/utils/profile';
 
 type Props = {
   submitAction: typeof newProfile | typeof updateProfile;
@@ -148,7 +149,7 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
             <UsernameInput
               {...field.props}
               input={field.input}
-              label="Username"
+              label={`Username (max ${USERNAME_MAX} characters)`}
               type="text"
               showlabel="true"
               required
@@ -162,7 +163,7 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
             <TextArea
               {...field.props}
               input={field.input}
-              label="Biography (max. 80 characters)"
+              label={`Biography (max ${BIO_MAX} characters)`}
               showlabel="true"
               errors={field.errors}
             />
@@ -174,7 +175,7 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
             <TextInput
               {...field.props}
               input={field.input}
-              label="Region"
+              label={`Region (max ${REGION_MAX} characters)`}
               type="text"
               errors={field.errors}
             />
