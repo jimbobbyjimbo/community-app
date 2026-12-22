@@ -1,10 +1,12 @@
-import { FloppyDisk, House, Users, UsersCrown } from '@/components/icons';
+import { FloppyDisk, House } from '@/components/icons';
 
 export const NAVIGATION = [
   { name: 'Feed', href: '/feed', icon: House },
   { name: 'Drafts', href: '/feed/drafts', icon: FloppyDisk },
+  /* ADD BACK WHEN WORK COMPLETED
   { name: 'Following', href: '/feed/following', icon: Users },
   { name: 'Followers', href: '/feed/followers', icon: UsersCrown },
+  */
 ];
 
 export const ACCOUNT_MENU = [

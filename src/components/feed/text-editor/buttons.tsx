@@ -12,6 +12,8 @@ import { MessageDots } from '@/components/icons';
 import { useToastActions } from '@/lib/hooks/toast-hook';
 import { getColour, type Colour } from '@/utils/colours';
 
+import { useOptimisticPosts } from '../timeline/optimistic-posts';
+
 function useSubmit(action: (content: string) => Promise<void>, clearAfter = true) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
@@ -43,9 +45,39 @@ function useSubmit(action: (content: string) => Promise<void>, clearAfter = true
 }
 
 export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; button: string }) {
-  const { pending, submit } = useSubmit((content) =>
-    createPost(content, withLinkCard, 'published'),
-  );
+  const [editor] = useLexicalComposerContext();
+  const [pending, startTransition] = useTransition();
+  const optimistic = useOptimisticPosts();
+  const toast = useToastActions();
+
+  function submit() {
+    const state = editor.getEditorState();
+    if (state.read(() => $getRoot().getTextContent().trim() === '')) return;
+    const content = state.toJSON();
+
+    // Outside the transition, so these happen straight away.
+    // Locked while saving, so restoring the text can't overwrite anything new.
+    editor.setEditable(false);
+    editor.update(() => $getRoot().clear().append($createParagraphNode()));
+
+    startTransition(async () => {
+      optimistic?.addPending({ id: crypto.randomUUID(), content });
+      try {
+        await createPost(JSON.stringify(content), withLinkCard, 'published');
+      } catch (err) {
+        unstable_rethrow(err);
+        console.error(err);
+        editor.setEditorState(state);
+        toast.current.add({
+          type: 'error',
+          title: "That didn't post",
+          description: 'Your text is back in the editor, so please try again.',
+        });
+      } finally {
+        editor.setEditable(true);
+      }
+    });
+  }
 
   return (
     <button

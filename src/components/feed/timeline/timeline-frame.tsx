@@ -4,20 +4,23 @@ import { loadInitialPosts } from '@/actions/auth/feed';
 import { MainPost } from '@/components/feed/main/main-post';
 import { getUserPrefs, getUserProfile } from '@/data/user-profile';
 
+import { OptimisticPostsProvider } from './optimistic-posts';
 import { Timeline } from './timeline';
 
 export default async function TimelineFrame() {
-  const user = await getUserProfile();
+  const [user, { posts, nextCursor }, { colourScheme }] = await Promise.all([
+    getUserProfile(),
+    loadInitialPosts(),
+    getUserPrefs(),
+  ]);
   if (!user) return redirect('/auth/sign-in');
-
   if (!user.username) redirect('/feed/create-profile');
 
-  const { posts, nextCursor } = await loadInitialPosts();
-  const { colourScheme } = await getUserPrefs();
-
   return (
-    <MainPost colour={colourScheme}>
-      <Timeline initialPosts={posts} initialCursor={nextCursor} />
-    </MainPost>
+    <OptimisticPostsProvider author={{ username: user.username, avatarSrc: user.avatarSrc }}>
+      <MainPost colour={colourScheme}>
+        <Timeline initialPosts={posts} initialCursor={nextCursor} />
+      </MainPost>
+    </OptimisticPostsProvider>
   );
 }

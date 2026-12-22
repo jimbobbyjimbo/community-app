@@ -6,6 +6,9 @@ import { loadMorePosts } from '@/actions/auth/feed';
 import { Postcard } from '@/components/feed/timeline/postcard';
 import type { FeedPost } from '@/data/feed/posts';
 
+import { useOptimisticPosts } from './optimistic-posts';
+import { PendingPostcard } from './pending-postcard';
+
 export function Timeline({
   initialPosts,
   initialCursor,
@@ -18,14 +21,14 @@ export function Timeline({
   const [pending, startTransition] = useTransition();
   const sentinel = useRef<HTMLDivElement>(null);
 
-  // Reset when revalidatePath('/feed') sends a fresh first page (e.g. after posting)
-  useEffect(() => {
-    const setFeed = async () => {
-      setPosts(initialPosts);
-      setCursor(initialCursor);
-    };
-    setFeed().catch(() => {});
-  }, [initialPosts, initialCursor]);
+  const optimistic = useOptimisticPosts();
+
+  const [syncedPosts, setSyncedPosts] = useState(initialPosts);
+  if (syncedPosts !== initialPosts) {
+    setSyncedPosts(initialPosts);
+    setPosts(initialPosts);
+    setCursor(initialCursor);
+  }
 
   useEffect(() => {
     const el = sentinel.current;
@@ -45,7 +48,7 @@ export function Timeline({
     return () => io.disconnect();
   }, [cursor, pending]);
 
-  if (posts.length === 0) {
+  if (posts.length === 0 && !optimistic?.pending.length) {
     return (
       <div className="w-full self-center">
         <div className="flex items-center justify-center">
@@ -58,6 +61,11 @@ export function Timeline({
   return (
     <div className="h-full w-full self-start">
       <ul className="mt-2 space-y-2 lg:mt-4 lg:space-y-4">
+        {optimistic?.pending.map((p) => (
+          <li key={p.id}>
+            <PendingPostcard author={optimistic.author} content={p.content} />
+          </li>
+        ))}
         {posts.map((p) => (
           <li key={p.id}>
             <Postcard post={p} />
