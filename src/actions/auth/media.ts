@@ -43,8 +43,10 @@ export async function requestUpload(input: unknown) {
 
   const id = crypto.randomUUID();
   const key = pendingKey(userId, id);
-  const posterKey =
-    req.kind === 'video' && req.hasPoster ? pendingKey(userId, id, '-poster.webp') : null;
+  const posterType = req.kind === 'video' ? req.posterType : undefined;
+  const posterKey = posterType
+    ? pendingKey(userId, id, posterType === 'image/webp' ? '-poster.webp' : '-poster.jpg')
+    : null;
 
   await db.insert(media).values({
     id,
@@ -59,7 +61,7 @@ export async function requestUpload(input: unknown) {
 
   const [upload, poster] = await Promise.all([
     presignUpload(key, req.mimeType, MAX_BYTES[req.kind]),
-    posterKey ? presignUpload(posterKey, 'image/webp', POSTER_MAX_BYTES) : null,
+    posterKey && posterType ? presignUpload(posterKey, posterType, POSTER_MAX_BYTES) : null,
   ]);
   return { ok: true as const, id, upload, poster };
 }

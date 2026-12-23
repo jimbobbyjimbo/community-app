@@ -4,18 +4,34 @@ import { Popover } from '@base-ui/react/popover';
 import { useRef } from 'react';
 
 import { Document, ImageIcon, MovieCamera, Paperclip } from '@/components/icons';
+import type { MediaKind } from '@/lib/hooks/use-attachments';
 import { FILE_MIME_TYPES, IMAGE_MIME_TYPES, VIDEO_MIME_TYPES } from '@/utils/files';
 
 const acceptTypes = FILE_MIME_TYPES;
 
-export function Uploads() {
+export function Uploads({
+  onAddFilesAction,
+  disabled,
+}: {
+  onAddFilesAction: (files: File[], kind: MediaKind) => void;
+  disabled: boolean;
+}) {
   const docRef = useRef<HTMLInputElement | null>(null);
   const imgRef = useRef<HTMLInputElement | null>(null);
   const vidRef = useRef<HTMLInputElement | null>(null);
 
+  const pick = (kind: MediaKind) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length) onAddFilesAction(files, kind);
+  };
+
   return (
     <Popover.Root>
-      <Popover.Trigger className="-m-1 flex size-4 items-center justify-center rounded-full text-white/60 focus-within:outline-2 focus-within:outline-indigo-500 hover:text-white md:size-8">
+      <Popover.Trigger
+        disabled={disabled}
+        className="flex size-4 items-center justify-center rounded-full text-white/60 focus-within:outline-2 focus-within:outline-indigo-500 hover:text-white disabled:opacity-40 md:size-8"
+      >
         <Paperclip aria-hidden="true" className="size-4 md:size-6" />
         <span className="sr-only">Attach a file</span>
       </Popover.Trigger>
@@ -52,7 +68,8 @@ export function Uploads() {
         id="document"
         type="file"
         ref={docRef}
-        accept={acceptTypes.join(',')}
+        accept={FILE_MIME_TYPES.join(',')}
+        onChange={pick('document')}
         className="hidden"
       />
       <input
@@ -60,6 +77,8 @@ export function Uploads() {
         type="file"
         ref={imgRef}
         accept={IMAGE_MIME_TYPES.join(',')}
+        onChange={pick('image')}
+        multiple
         className="hidden"
       />
       <input
@@ -67,6 +86,7 @@ export function Uploads() {
         type="file"
         ref={vidRef}
         accept={VIDEO_MIME_TYPES.join(',')}
+        onChange={pick('video')}
         className="hidden"
       />
     </Popover.Root>

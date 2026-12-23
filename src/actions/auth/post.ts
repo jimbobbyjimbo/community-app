@@ -1,16 +1,27 @@
 'use server';
 
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull, notInArray, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import * as v from 'valibot';
 
 import { getOpenGraph } from '@/actions/auth/feed';
 import { storeLinkImage } from '@/data/storage/image';
+import { deletePending } from '@/data/storage/media';
 import { db, dbp } from '@/db/drizzle';
-import { hashtag, notifications, post, postHashtag, postMentions, userProfile } from '@/db/schema';
+import {
+  hashtag,
+  media,
+  notifications,
+  post,
+  postHashtag,
+  postMentions,
+  userProfile,
+} from '@/db/schema';
 import { verifySession } from '@/lib/auth/dal';
 import { requirePostId } from '@/lib/auth/guards';
 import { publicFiles } from '@/lib/clients/media';
 import { parseEditorState } from '@/lib/definitions/editor';
+import { AttachmentsSchema, type AttachmentInput } from '@/lib/definitions/media';
 import type { LexicalJSON, StatusType, Tx } from '@/lib/types';
 
 function extractEntities(state: LexicalJSON) {
@@ -94,6 +105,40 @@ async function notifyMentions(tx: Tx, authorId: string, postId: string, mentionI
     .values(recipients.map((recipientId) => ({ userId: recipientId, actorId: authorId, postId })));
 }
 
+function parseAttachments(input: unknown) {
+  const parsed = v.safeParse(AttachmentsSchema, input);
+  if (!parsed.success) throw new Error(parsed.issues[0].message);
+  return parsed.output;
+}
+
+async function syncAttachments(tx: Tx, postId: string, userId: string, list: AttachmentInput) {
+  const ids = list.map((a) => a.id);
+
+  const removed = await tx
+    .delete(media)
+    .where(and(eq(media.postId, postId), ids.length ? notInArray(media.id, ids) : undefined))
+    .returning({ s3Key: media.s3Key, thumbKey: media.thumbKey });
+
+  for (const [sortOrder, a] of list.entries()) {
+    const [linked] = await tx
+      .update(media)
+      .set({ postId, sortOrder, altText: a.altText || null })
+      .where(
+        and(
+          eq(media.id, a.id),
+          eq(media.uploaderId, userId), // never trust client-supplied IDs
+          eq(media.status, 'done'), // only checked uploads
+          isNull(media.commentId),
+          or(isNull(media.postId), eq(media.postId, postId)), // not someone else's post
+        ),
+      )
+      .returning({ id: media.id });
+    if (!linked) throw new Error('Attachment not found'); // rolls back the whole save
+  }
+
+  return removed.flatMap((r) => [r.s3Key, r.thumbKey]);
+}
+
 async function syncPostLinks(tx: Tx, postId: string, tags: string[], mentionIds: string[]) {
   await tx.delete(postHashtag).where(eq(postHashtag.postId, postId));
   await tx.delete(postMentions).where(eq(postMentions.postId, postId));
@@ -104,9 +149,15 @@ async function syncPostLinks(tx: Tx, postId: string, tags: string[], mentionIds:
     await tx.insert(postMentions).values(mentionIds.map((userId) => ({ userId, postId })));
 }
 
-export async function createPost(serialized: string, withLinkCard: boolean, status: StatusType) {
-  if (status !== 'draft' && status !== 'published') throw new Error('Invalid status'); // #1
+export async function createPost(
+  serialized: string,
+  withLinkCard: boolean,
+  status: StatusType,
+  attachments: unknown = [],
+) {
+  if (status !== 'draft' && status !== 'published') throw new Error('Invalid status');
   const { userId } = await verifySession();
+  const list = parseAttachments(attachments);
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
   const { linkPreview, image } = await buildLinkPreview(firstUrl, withLinkCard);
 
@@ -117,6 +168,7 @@ export async function createPost(serialized: string, withLinkCard: boolean, stat
         .values({ authorId: userId, content, status, linkPreview })
         .returning({ id: post.id });
       await syncPostLinks(tx, created.id, tags, mentionIds);
+      await syncAttachments(tx, created.id, userId, list); // nothing to remove on a new post
       if (status === 'published') await notifyMentions(tx, userId, created.id, mentionIds);
     }),
   );
@@ -129,9 +181,11 @@ async function saveDraft(
   serialized: string,
   withLinkCard: boolean,
   publish: boolean,
+  attachments: unknown,
 ) {
-  requirePostId(postId); // #2
+  requirePostId(postId);
   const { userId } = await verifySession();
+  const list = parseAttachments(attachments);
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
 
   const ownDraft = and(eq(post.id, postId), eq(post.authorId, userId), eq(post.status, 'draft'));
@@ -141,7 +195,7 @@ async function saveDraft(
   // After the ownership check, so a bad request can't trigger fetches or uploads
   const { linkPreview, image } = await buildLinkPreview(firstUrl, withLinkCard);
 
-  await withImageCleanup(image, () =>
+  const removedKeys = await withImageCleanup(image, () =>
     dbp.transaction(async (tx) => {
       const [updated] = await tx
         .update(post)
@@ -154,9 +208,13 @@ async function saveDraft(
         .returning({ id: post.id });
       if (!updated) throw new Error('Draft not found.');
       await syncPostLinks(tx, postId, tags, mentionIds);
+      const keys = await syncAttachments(tx, postId, userId, list);
       if (publish) await notifyMentions(tx, userId, postId, mentionIds);
+      return keys;
     }),
   );
+
+  await deletePending(removedKeys);
 
   const oldKey = existing.linkPreview?.imageKey;
   if (oldKey && oldKey !== image?.key) await publicFiles.delete(oldKey).catch(() => {});
@@ -164,13 +222,23 @@ async function saveDraft(
   return { userId, mentionIds };
 }
 
-export async function publishPost(postId: string, serialized: string, withLinkCard: boolean) {
-  await saveDraft(postId, serialized, withLinkCard, true);
+export async function publishPost(
+  postId: string,
+  serialized: string,
+  withLinkCard: boolean,
+  attachments: unknown,
+) {
+  await saveDraft(postId, serialized, withLinkCard, true, attachments);
   revalidatePath('/feed/drafts');
   revalidatePath('/feed'); // #3
 }
 
-export async function updatePost(postId: string, serialized: string, withLinkCard: boolean) {
-  await saveDraft(postId, serialized, withLinkCard, false);
+export async function updatePost(
+  postId: string,
+  serialized: string,
+  withLinkCard: boolean,
+  attachments: unknown,
+) {
+  await saveDraft(postId, serialized, withLinkCard, false, attachments);
   revalidatePath('/feed/drafts');
 }

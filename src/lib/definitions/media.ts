@@ -40,7 +40,7 @@ export const UploadRequestSchema = v.variant('kind', [
     mimeType: v.picklist(VIDEO_MIME_TYPES, 'Use an MP4, MPEG, OGG or WebM video.'),
     sizeBytes: Size(VIDEO_MAX_BYTES, videoSizeError),
     filename: Filename,
-    hasPoster: v.boolean(),
+    posterType: v.optional(v.picklist(['image/webp', 'image/jpeg'])),
   }),
   v.object({
     kind: v.literal('document'),
@@ -58,3 +58,15 @@ export const ConfirmUploadSchema = v.object({
     v.object({ width: Int(1, 8192), height: Int(1, 8192), durationSec: Int(0, 7200) }),
   ),
 });
+
+export const AttachmentsSchema = v.pipe(
+  v.array(
+    v.object({
+      id: UuidSchema,
+      altText: v.pipe(v.string(), v.trim(), v.maxLength(300)),
+    }),
+  ),
+  v.maxLength(MAX_ATTACHMENTS, `You can attach up to ${MAX_ATTACHMENTS} files.`),
+  v.check((list) => new Set(list.map((a) => a.id)).size === list.length, 'Duplicate attachment'),
+);
+export type AttachmentInput = v.InferOutput<typeof AttachmentsSchema>;

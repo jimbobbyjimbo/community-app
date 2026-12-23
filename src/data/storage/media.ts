@@ -1,5 +1,6 @@
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import 'server-only';
 import sharp from 'sharp';
 
@@ -45,6 +46,13 @@ export async function deletePending(keys: (string | null | undefined)[]) {
   );
 }
 
+export async function signedPendingUrl(key: string | null) {
+  if (!key) return null;
+  return getSignedUrl(s3, new GetObjectCommand({ Bucket: MEDIA_BUCKET, Key: key }), {
+    expiresIn: 3600,
+  });
+}
+
 /** Decodes the real image, not a claimed one from browser. */
 export async function inspectImage(key: string) {
   const meta = await sharp(await readPending(key), { limitInputPixels: 40_000_000 }).metadata();
@@ -58,7 +66,7 @@ export async function inspectPoster(key: string) {
   const meta = await sharp(await readPending(key))
     .metadata()
     .catch(() => null);
-  return meta?.format === 'webp';
+  return meta?.format === 'webp' || meta?.format === 'jpeg';
 }
 
 /* The first bytes of each file type ("magic numbers"), so a renamed file can't pass as a PDF etc. */
