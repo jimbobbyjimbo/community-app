@@ -12,11 +12,13 @@ import { USERNAME_REGEX } from '@/utils/regex';
 interface TextInputProps extends FieldElementProps {
   type: 'text' | 'email' | 'tel' | 'password' | 'url' | 'date';
   label?: string;
-  showlabel?: string;
+  showLabel?: boolean;
   placeholder?: string;
   input: string | undefined;
   errors: [string, ...string[]] | null;
   required?: boolean;
+  count?: number;
+  maxCount?: number;
 }
 
 type UsernameStatus = 'loading' | 'success' | 'error' | 'nochange';
@@ -95,11 +97,13 @@ function StatusIcon({ status }: { status: UsernameStatus }) {
 export function UsernameInput({
   type,
   label,
-  showlabel,
+  showLabel,
   placeholder,
   input,
   errors,
   required,
+  count,
+  maxCount,
   ...fieldProps
 }: TextInputProps) {
   // Capture the username the user started with (lazy initial state, read once).
@@ -148,18 +152,28 @@ export function UsernameInput({
   const shownErrors: [string, ...string[]] | null =
     errors ?? (isTaken ? ['That username is already taken'] : null);
 
+  const showCount = count || maxCount;
+  const maxReached = count && maxCount ? count >= maxCount : false;
+
   return (
     <BaseField.Root invalid={shownErrors !== null}>
-      <BaseField.Label
-        className={cx(showlabel === 'true' ? 'block text-sm/6 font-medium text-white' : 'sr-only')}
-      >
-        {label}
-        {required && (
-          <span className="ml-1 text-red-400" aria-hidden>
-            *
+      <div className="flex items-center justify-between">
+        <BaseField.Label
+          className={cx(showLabel ? 'block text-sm/6 font-medium text-white' : 'sr-only')}
+        >
+          {label}
+          {required && (
+            <span className="ml-1 text-red-400" aria-hidden>
+              *
+            </span>
+          )}
+        </BaseField.Label>
+        {showCount && (
+          <span className={cx('text-sm/6', maxReached ? 'text-red-400' : 'text-white/60')}>
+            {count}/{maxCount}
           </span>
         )}
-      </BaseField.Label>
+      </div>
       <div className="mt-2">
         <div
           className={cx(

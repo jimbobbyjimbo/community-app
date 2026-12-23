@@ -149,9 +149,11 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
               input={field.input}
               label={`Username (max ${USERNAME_MAX} characters)`}
               type="text"
-              showlabel="true"
+              showLabel
               required
               errors={field.errors}
+              count={field.input?.length}
+              maxCount={USERNAME_MAX}
             />
           )}
         </Field>
@@ -164,6 +166,8 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
               label={`Biography (max ${BIO_MAX} characters)`}
               showlabel="true"
               errors={field.errors}
+              count={field.input?.length}
+              maxCount={BIO_MAX}
             />
           )}
         </Field>
@@ -174,8 +178,11 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
               {...field.props}
               input={field.input}
               label={`Region (max ${REGION_MAX} characters)`}
+              showLabel
               type="text"
               errors={field.errors}
+              count={field.input?.length}
+              maxCount={REGION_MAX}
             />
           )}
         </Field>
