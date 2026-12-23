@@ -18,7 +18,7 @@ export const contentStatusEnum = pgEnum('content_status', [
 ]);
 
 export const mediaKindEnum = pgEnum('media_kind', ['image', 'video', 'document']);
-export const mediaStatusEnum = pgEnum('status', ['pending', 'done']);
+export const mediaStatusEnum = pgEnum('media_status', ['pending', 'done', 'public']);
 
 export const category = table('category', {
   id: t.serial('id').primaryKey(),
@@ -216,5 +216,9 @@ export const media = table(
     t.index('media_post_idx').on(table.postId),
     t.index('media_comment_idx').on(table.commentId),
     t.index('media_kind_created_idx').on(table.kind, table.createdAt),
+    t
+      .index('media_orphan_created_idx')
+      .on(table.createdAt)
+      .where(sql`${table.postId} is null and ${table.commentId} is null`),
   ],
 );

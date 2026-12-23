@@ -37,10 +37,10 @@ export function EditorCard({
         </button>
       </div>
       <Editor
-        action={({ withLinkCard }) => (
+        action={({ withLinkCard, media }) => (
           <>
-            <SaveButton withLinkCard={withLinkCard} />
-            <PostButton withLinkCard={withLinkCard} button={button} />
+            <SaveButton withLinkCard={withLinkCard} media={media} />
+            <PostButton withLinkCard={withLinkCard} media={media} button={button} />
           </>
         )}
       />

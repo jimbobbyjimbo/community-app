@@ -11,6 +11,8 @@ interface TextAreaProps extends FieldElementProps {
   input: string | undefined;
   errors: [string, ...string[]] | null;
   required?: boolean;
+  count?: number;
+  maxCount?: number;
 }
 
 export function TextArea({
@@ -21,20 +23,34 @@ export function TextArea({
   input,
   errors,
   required,
+  count,
+  maxCount,
   ...fieldProps // only Formisch's name/ref/onChange/onFocus/onBlur/autoFocus reach the <input>
 }: TextAreaProps) {
+  const showCount = count || maxCount;
+  const maxReached = count && maxCount ? count >= maxCount : false;
+
   return (
     <BaseField.Root invalid={errors !== null}>
-      <BaseField.Label
-        className={cx(showlabel === 'true' ? 'block text-sm/6 font-medium text-white' : 'sr-only')}
-      >
-        {label}
-        {required && (
-          <span className="ml-1 text-red-400" aria-hidden>
-            *
+      <div className="flex items-center justify-between">
+        <BaseField.Label
+          className={cx(
+            showlabel === 'true' ? 'block text-sm/6 font-medium text-white' : 'sr-only',
+          )}
+        >
+          {label}
+          {required && (
+            <span className="ml-1 text-red-400" aria-hidden>
+              *
+            </span>
+          )}
+        </BaseField.Label>
+        {showCount && (
+          <span className={cx('text-sm/6', maxReached ? 'text-red-400' : 'text-white/60')}>
+            {count}/{maxCount}
           </span>
         )}
-      </BaseField.Label>
+      </div>
       <div className="mt-2">
         <Input
           {...fieldProps}

@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "/media/*"
+  to = "https://br-cold-waterfall-bh0040a5.storage.c-10.eu-central-1.aws.neon.tech/assets"
+  status = 200   # 200 makes it a rewrite (proxy), not a redirect
+  force = true

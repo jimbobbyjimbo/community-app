@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next';
 
-const endpoint = process.env.NEON_ENDPOINT_URL_S3;
-if (!endpoint) throw new Error('Missing endpoint!! NEON_ENDPOINT_URL_S3');
+const base = process.env.NEXT_PUBLIC_ASSET_BASE_URL;
+if (!base) throw new Error('Missing NEXT_PUBLIC_ASSET_BASE_URL');
 
-const { hostname } = new URL(endpoint);
+const { hostname, pathname } = new URL(base);
+const prefix = pathname.replace(/\/$/, '');
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -15,22 +16,11 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: '4mb' },
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname,
-        port: '',
-        pathname: `/assets/avatars/**`,
-        search: '',
-      },
-      {
-        protocol: 'https',
-        hostname,
-        port: '',
-        pathname: `/assets/links/**`,
-        search: '',
-      },
-    ],
+    remotePatterns: ['avatars', 'links', 'images', 'videos'].map((folder) => ({
+      protocol: 'https' as const,
+      hostname,
+      pathname: `${prefix}/${folder}/**`,
+    })),
   },
 };
 

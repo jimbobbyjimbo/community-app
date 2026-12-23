@@ -1,65 +1,88 @@
 import 'server-only';
-import sharp from 'sharp';
+import sharp, { type OutputInfo } from 'sharp';
 
 import { readCapped, safeFetch } from '@/lib/auth/safe-fetch';
-import { publicFiles } from '@/lib/clients/media';
-import type { FolderType, UploadResult } from '@/lib/types';
+import { mediaFiles, publicFiles } from '@/lib/clients/media';
 import {
   IMAGE_FORMATS,
   IMAGE_MAX_BYTES,
   LINK_MAX_BYTES,
+  VARIANTS,
   imageFormatError,
   imageSizeError,
 } from '@/utils/files';
 
-const opts = { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' };
+const opts = {
+  contentType: 'image/webp',
+  cacheControl: 'public, max-age=31536000, s-maxage=86400, immutable',
+};
 
 export type LinkImage = { key: string; layout: 'large' | 'compact' };
 
-export async function processImage(
-  file: FormDataEntryValue | null,
-  folder: FolderType,
+export type ImageFolder = keyof typeof VARIANTS; // 'avatars' | 'images' only
+
+export type ImageResult =
+  | { ok: true; key: string; small: string; width: number; height: number }
+  | { ok: false; error: string };
+
+/* CORE: bytes in, keys out. Knows nothing about forms or buckets. */
+async function processImageBuffer(
+  input: Buffer,
+  folder: ImageFolder,
   s3Key: string,
-): Promise<UploadResult> {
-  if (!(file instanceof File) || file.size === 0) return { ok: true, key: null, small: null };
-  if (file.size > IMAGE_MAX_BYTES) return { ok: false, error: imageSizeError };
-  if (!folder) return { ok: false, error: 'Folder was missing' };
+): Promise<ImageResult> {
+  const v = VARIANTS[folder];
+  if (input.byteLength > v.maxBytes) return { ok: false, error: v.sizeError };
 
-  const input = Buffer.from(await file.arrayBuffer());
-
-  let output: Buffer;
+  let main: { data: Buffer; info: OutputInfo };
+  let small: Buffer;
   try {
-    const meta = await sharp(input).metadata();
-    if (!meta.format || !IMAGE_FORMATS.has(meta.format)) {
+    const img = sharp(input, { limitInputPixels: 40_000_000 }); // both folders
+    const meta = await img.metadata();
+    if (!meta.format || !IMAGE_FORMATS.has(meta.format))
       return { ok: false, error: imageFormatError };
-    }
-    if (folder == 'avatars') {
-      output = await sharp(input)
-        .rotate()
-        .resize(512, 512, { fit: 'cover' })
-        .webp({ quality: 80 })
-        .toBuffer();
-    } else {
-      output = await sharp(input).webp({ quality: 80 }).toBuffer();
-    }
+
+    main = await img
+      .rotate()
+      .resize(v.main)
+      .webp({ quality: 80 })
+      .toBuffer({ resolveWithObject: true });
+    small = await sharp(main.data).resize(v.small).webp({ quality: 75 }).toBuffer();
   } catch {
     return { ok: false, error: "That file couldn't be read as an image." };
   }
 
-  const smPx = folder === 'avatars' ? 96 : 128;
-
   const key = `${folder}/${s3Key}.webp`;
-  const small = `${folder}/${s3Key}-${smPx}.webp`;
-  const smallBuffer = await sharp(output)
-    .resize(smPx, smPx, { fit: 'cover' })
-    .webp({ quality: 75 })
-    .toBuffer();
-  const opts = { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' };
+  const smallKey = `${folder}/${s3Key}-${v.small.width}.webp`;
   await Promise.all([
-    publicFiles.upload(key, output, opts),
-    publicFiles.upload(small, smallBuffer, opts),
+    publicFiles.upload(key, main.data, opts),
+    publicFiles.upload(smallKey, small, opts),
   ]);
-  return { ok: true, key, small };
+  return { ok: true, key, small: smallKey, width: main.info.width, height: main.info.height };
+}
+
+/* WRAPPER 1: a File from a Server Action body (avatars, under the 4MB body limit). */
+export async function processImageFile(
+  file: FormDataEntryValue | null,
+  folder: ImageFolder,
+  s3Key: string,
+) {
+  if (!(file instanceof File) || file.size === 0)
+    return { ok: true, key: null, small: null } as const;
+  const v = VARIANTS[folder];
+  if (file.size > v.maxBytes) return { ok: false, error: v.sizeError } as const; // before reading it into memory
+  return processImageBuffer(Buffer.from(await file.arrayBuffer()), folder, s3Key);
+}
+
+/* WRAPPER 2: a pending upload in the private bucket (post images, at publish). */
+export async function processImageObject(
+  pendingKey: string,
+  mediaId: string,
+): Promise<ImageResult> {
+  const info = await mediaFiles.head(pendingKey); // check the size before downloading
+  if (info.size > IMAGE_MAX_BYTES) return { ok: false, error: imageSizeError };
+  const file = await mediaFiles.download(pendingKey);
+  return processImageBuffer(Buffer.from(await file.arrayBuffer()), 'images', mediaId);
 }
 
 export async function storeLinkImage(src: string): Promise<LinkImage | null> {

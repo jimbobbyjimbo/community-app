@@ -3,10 +3,10 @@
 import { cacheTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { avatarUrl } from '@/data/storage/avatar';
 import { dbr } from '@/db/drizzle';
 import { userProfile } from '@/db/schema';
 import { getSession } from '@/lib/auth/session';
+import { assetUrl } from '@/utils/images';
 
 type UserProfile = typeof userProfile.$inferInsert;
 export interface ExtUserProfile extends UserProfile {
@@ -47,7 +47,7 @@ export async function getUserProfile(): Promise<ExtUserProfile> {
     bio: profile.bio,
     region: profile.region,
     avatarKey: profile.avatarSmallKey,
-    avatarSrc: avatarUrl(profile.avatarSmallKey),
+    avatarSrc: assetUrl(profile.avatarSmallKey),
     emailVerified: verifiedEmail ? verifiedEmail : false,
   };
 }

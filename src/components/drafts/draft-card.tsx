@@ -16,10 +16,20 @@ export function DraftCard({ post }: { post: DraftPost }) {
 
       <Editor
         initialContent={JSON.stringify(post.content)}
-        action={({ withLinkCard }) => (
+        initialAttachments={post.media.map((m) => ({
+          localId: m.id,
+          id: m.id,
+          kind: m.kind,
+          filename: m.filename,
+          previewUrl: m.previewUrl,
+          progress: 1,
+          status: 'ready' as const,
+          altText: m.altText ?? '',
+        }))}
+        action={({ withLinkCard, media }) => (
           <>
-            <UpdateButton postId={post.id} withLinkCard={withLinkCard} />
-            <PostDraftButton postId={post.id} withLinkCard={withLinkCard} />
+            <UpdateButton postId={post.id} withLinkCard={withLinkCard} media={media} />
+            <PostDraftButton postId={post.id} withLinkCard={withLinkCard} media={media} />
           </>
         )}
       />

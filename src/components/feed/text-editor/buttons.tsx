@@ -10,18 +10,25 @@ import { createComment } from '@/actions/auth/comments';
 import { createPost, publishPost, updatePost } from '@/actions/auth/post';
 import { MessageDots } from '@/components/icons';
 import { useToastActions } from '@/lib/hooks/toast-hook';
+import type { MediaCtx } from '@/lib/hooks/use-attachments';
 import { getColour, type Colour } from '@/utils/colours';
 
 import { useOptimisticPosts } from '../timeline/optimistic-posts';
 
-function useSubmit(action: (content: string) => Promise<void>, clearAfter = true) {
+function useSubmit(
+  action: (content: string) => Promise<void>,
+  clearAfter = true,
+  media?: MediaCtx,
+) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
   const toast = useToastActions();
 
   function submit() {
+    if (media?.busy) return;
     const state = editor.getEditorState();
-    if (state.read(() => $getRoot().getTextContent().trim() === '')) return;
+    const hasText = state.read(() => $getRoot().getTextContent().trim() !== '');
+    if (!hasText && !media?.items.length) return;
 
     startTransition(async () => {
       try {
@@ -37,22 +44,35 @@ function useSubmit(action: (content: string) => Promise<void>, clearAfter = true
         return;
       }
 
-      if (clearAfter) editor.update(() => $getRoot().clear().append($createParagraphNode()));
+      if (clearAfter) {
+        editor.update(() => $getRoot().clear().append($createParagraphNode()));
+        media?.reset();
+      }
     });
   }
 
   return { pending, submit };
 }
 
-export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; button: string }) {
+export function PostButton({
+  withLinkCard,
+  button,
+  media,
+}: {
+  withLinkCard: boolean;
+  button: string;
+  media: MediaCtx;
+}) {
   const [editor] = useLexicalComposerContext();
   const [pending, startTransition] = useTransition();
   const optimistic = useOptimisticPosts();
   const toast = useToastActions();
 
   function submit() {
+    if (media?.busy) return;
     const state = editor.getEditorState();
-    if (state.read(() => $getRoot().getTextContent().trim() === '')) return;
+    const hasText = state.read(() => $getRoot().getTextContent().trim() !== '');
+    if (!hasText && !media?.items.length) return;
     const content = state.toJSON();
 
     // Outside the transition, so these happen straight away.
@@ -63,7 +83,8 @@ export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; bu
     startTransition(async () => {
       optimistic?.addPending({ id: crypto.randomUUID(), content });
       try {
-        await createPost(JSON.stringify(content), withLinkCard, 'published');
+        await createPost(JSON.stringify(content), withLinkCard, 'published', media.items);
+        media.reset();
       } catch (err) {
         unstable_rethrow(err);
         console.error(err);
@@ -82,24 +103,28 @@ export function PostButton({ withLinkCard, button }: { withLinkCard: boolean; bu
   return (
     <button
       type="button"
-      disabled={pending}
+      disabled={pending || media.busy}
       onClick={submit}
       className={cx(
         'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm',
         button,
       )}
     >
-      {pending ? 'Posting…' : 'Post'}
+      {media.busy ? 'Uploading…' : pending ? 'Posting…' : 'Post'}
     </button>
   );
 }
 
-export function SaveButton({ withLinkCard }: { withLinkCard: boolean }) {
-  const { pending, submit } = useSubmit((content) => createPost(content, withLinkCard, 'draft'));
+export function SaveButton({ withLinkCard, media }: { withLinkCard: boolean; media: MediaCtx }) {
+  const { pending, submit } = useSubmit(
+    (content) => createPost(content, withLinkCard, 'draft', media.items),
+    true,
+    media,
+  );
   return (
     <button
       type="button"
-      disabled={pending}
+      disabled={pending || media.busy}
       onClick={submit}
       className="inline-flex cursor-pointer items-center rounded-md border border-white/60 px-2 py-1 text-xs font-medium text-white/60 transition-colors duration-200 ease-in-out hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm"
     >
@@ -128,19 +153,28 @@ export function CommentButton({ postId, colour }: { postId: string; colour?: Col
   );
 }
 
-export function UpdateButton({ postId, withLinkCard }: { postId: string; withLinkCard: boolean }) {
+export function UpdateButton({
+  postId,
+  withLinkCard,
+  media,
+}: {
+  postId: string;
+  withLinkCard: boolean;
+  media: MediaCtx;
+}) {
   const { pending, submit } = useSubmit(
-    (content) => updatePost(postId, content, withLinkCard),
+    (content) => updatePost(postId, content, withLinkCard, media.items),
     false,
+    media,
   );
   return (
     <button
       type="button"
-      disabled={pending}
+      disabled={pending || media.busy}
       onClick={submit}
       className="inline-flex cursor-pointer items-center rounded-md border border-white/60 px-2 py-1 text-xs font-medium text-white/60 transition-colors duration-200 ease-in-out hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm"
     >
-      {pending ? 'Saving...' : 'Save'}
+      {pending ? 'Saving…' : 'Save'}
     </button>
   );
 }
@@ -148,27 +182,33 @@ export function UpdateButton({ postId, withLinkCard }: { postId: string; withLin
 export function PostDraftButton({
   postId,
   withLinkCard,
+  media,
   colour,
 }: {
   postId: string;
   withLinkCard: boolean;
+  media: MediaCtx;
   colour?: Colour;
 }) {
-  const { pending, submit } = useSubmit((content) => publishPost(postId, content, withLinkCard));
+  const { pending, submit } = useSubmit(
+    (content) => publishPost(postId, content, withLinkCard, media.items),
+    true,
+    media,
+  );
 
   const { button } = getColour(colour ?? 'slate');
 
   return (
     <button
       type="button"
-      disabled={pending}
+      disabled={pending || media.busy}
       onClick={submit}
       className={cx(
         'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 text-xs font-medium transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm',
         button,
       )}
     >
-      {pending ? 'Posting…' : 'Post'}
+      {media.busy ? 'Uploading…' : pending ? 'Posting…' : 'Post'}
     </button>
   );
 }

@@ -5,10 +5,15 @@ import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { defineExtension } from 'lexical';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import { MAX_ATTACHMENTS } from '@/lib/definitions/media';
 import { $createMentionNode, EditorExtension } from '@/lib/editor/extensions';
 import { searchTags, searchUsers } from '@/lib/editor/suggestions';
 import { useLinkPreview } from '@/lib/hooks/editor-hooks';
+import { useToastActions } from '@/lib/hooks/toast-hook';
+import { useAttachments, type MediaCtx, type MediaKind } from '@/lib/hooks/use-attachments';
+import type { Attachment } from '@/lib/hooks/use-attachments';
 
+import { AttachmentList } from './attachment-list';
 import { LinkCardLoading, LinkCardPreview } from './link-card';
 import { FirstLinkPlugin, TypeaheadPlugin } from './plugins';
 import { Uploads } from './uploads';
@@ -16,11 +21,21 @@ import { PersistentComposer } from './wrapper';
 
 type EditorProps = {
   initialContent?: string;
-  action: (ctx: { withLinkCard: boolean }) => ReactNode;
+  initialAttachments?: Attachment[];
+  action: (ctx: { withLinkCard: boolean; media: MediaCtx }) => ReactNode;
 };
 
-export function Editor({ initialContent, action }: EditorProps) {
+export function Editor({ initialContent, initialAttachments, action }: EditorProps) {
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
+  const media = useAttachments(initialAttachments);
+  const toast = useToastActions();
+
+  function onAddFiles(files: File[], kind: MediaKind) {
+    const message = media.addFiles(files, kind);
+    if (message)
+      toast.current.add({ type: 'error', title: 'Too many files', description: message });
+  }
+
   const { fetching, preview, dismissed, dismiss } = useLinkPreview(linkUrl);
 
   const extension = useMemo(
@@ -73,12 +88,19 @@ export function Editor({ initialContent, action }: EditorProps) {
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between py-2 pr-3 pl-3 sm:py-3">
-            <div className="flex items-center gap-x-4">
-              <Uploads />
-            </div>
+          <AttachmentList
+            items={media.items}
+            onRemoveAction={media.remove}
+            onAltChangeAction={media.setAlt}
+          />
+
+          <div className="flex items-center justify-between py-2 pr-3 pl-3 sm:py-3">
+            <Uploads
+              onAddFilesAction={onAddFiles}
+              disabled={media.items.length >= MAX_ATTACHMENTS}
+            />
             <div className="flex shrink-0 items-center gap-x-2">
-              {action({ withLinkCard: !!preview })}
+              {action({ withLinkCard: !!preview, media: media.ctx })}
             </div>
           </div>
         </div>

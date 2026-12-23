@@ -44,3 +44,35 @@ export const FILE_MIME_TYPES = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ] as const;
 export const VIDEO_MIME_TYPES = ['video/mp4', 'video/mpeg', 'video/ogg', 'video/webm'] as const;
+
+export const EXTENSIONS: Record<string, string> = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/ogg': 'ogv',
+  'video/mpeg': 'mpeg',
+  'application/pdf': 'pdf',
+  'application/rtf': 'rtf',
+  'text/plain': 'txt',
+  'text/csv': 'csv',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+};
+
+export const VARIANTS = {
+  avatars: {
+    maxBytes: AVATAR_MAX_BYTES,
+    sizeError: avatarSizeError,
+    main: { width: 512, height: 512, fit: 'cover' as const },
+    small: { width: 96, height: 96, fit: 'cover' as const },
+  },
+  images: {
+    maxBytes: IMAGE_MAX_BYTES,
+    sizeError: imageSizeError,
+    main: { width: 1600, height: 1600, fit: 'inside' as const, withoutEnlargement: true },
+    small: { width: 480, height: 480, fit: 'cover' as const },
+  },
+};

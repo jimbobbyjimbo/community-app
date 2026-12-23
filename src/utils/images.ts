@@ -1,12 +1,10 @@
-export function assetUrl(key: string | null) {
-  if (!key) return null;
-  const S3_ENDPOINT = process.env.NEXT_PUBLIC_ASSET_BASE_URL!;
+const BASE = process.env.NEXT_PUBLIC_ASSET_BASE_URL?.replace(/\/$/, '');
 
-  if (!S3_ENDPOINT) {
-    console.log('Missing NEXT_PUBLIC_ASSET_BASE_URL');
+export function assetUrl(key: string | null | undefined) {
+  if (!key) return null;
+  if (!BASE) {
+    console.error('Missing NEXT_PUBLIC_ASSET_BASE_URL');
     return null;
   }
-
-  const url = S3_ENDPOINT + '/assets/' + key;
-  return url;
+  return `${BASE}/${key}`;
 }

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import 'server-only';
 
 import { authorColumns, avatar } from '@/data/storage/avatar';
+import { signedPendingUrl } from '@/data/storage/media';
 import { dbr } from '@/db/drizzle';
 
 import { getReactionSummary } from './reactions';
@@ -43,7 +44,23 @@ export async function getFeedPage(userId: string, cursor?: string | null) {
         columns: authorColumns,
       },
       hashtags: { columns: { label: true } },
-      media: true,
+      media: {
+        where: { status: 'public' },
+        orderBy: { sortOrder: 'asc' },
+        columns: {
+          id: true,
+          kind: true,
+          filename: true,
+          s3Key: true,
+          thumbKey: true,
+          mimeType: true,
+          sizeBytes: true,
+          width: true,
+          height: true,
+          durationSec: true,
+          altText: true,
+        },
+      },
       topLevelComments: {
         where: { status: 'published' },
         orderBy: { createdAt: 'desc' },
@@ -101,10 +118,34 @@ export async function getDraftPage(userId: string) {
     },
     with: {
       hashtags: { columns: { label: true } },
-      media: true,
+      media: {
+        where: { status: 'done' },
+        orderBy: { sortOrder: 'asc' },
+        columns: {
+          id: true,
+          kind: true,
+          filename: true,
+          s3Key: true,
+          thumbKey: true,
+          altText: true,
+        },
+      },
     },
   });
-  return posts;
+  return Promise.all(
+    posts.map(async (p) => ({
+      ...p,
+      media: await Promise.all(
+        p.media.map(async ({ s3Key, thumbKey, ...m }) => ({
+          ...m,
+          previewUrl:
+            m.kind === 'document'
+              ? null
+              : await signedPendingUrl(m.kind === 'video' ? thumbKey : s3Key),
+        })),
+      ),
+    })),
+  );
 }
 
 export type DraftPost = Awaited<ReturnType<typeof getDraftPage>>[number];

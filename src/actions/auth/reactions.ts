@@ -15,7 +15,7 @@ function isUnified(value: string): boolean {
 }
 
 export async function addPostReaction(postId: string, emoji: string) {
-  await requirePostId(postId);
+  requirePostId(postId);
   const { userId } = await verifySession();
   if (!isUnified(emoji)) throw new Error('Not a unified emoji string.');
 

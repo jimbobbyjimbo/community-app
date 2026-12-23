@@ -1,6 +1,6 @@
 {
   "name": "community-app",
-  "version": "0.1.0-alpha",
+  "version": "0.2.0-alpha",
   "private": false,
   "license": "GPL-3.0-only",
   "scripts": {

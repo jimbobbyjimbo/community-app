@@ -1,4 +1,5 @@
 import type { Author } from '@/lib/types';
+import { assetUrl } from '@/utils/images';
 import 'server-only';
 
 export function avatarUrl(key: string | null) {
@@ -14,9 +15,7 @@ export function avatarUrl(key: string | null) {
 }
 
 export function avatar(author: Author) {
-  if (author.avatarSmallKey) return avatarUrl(author.avatarSmallKey);
-  if (author.avatarKey) return avatarUrl(author.avatarKey);
-  return '/default-avatar.png';
+  return assetUrl(author.avatarSmallKey) ?? assetUrl(author.avatarKey) ?? '/default-avatar.png';
 }
 
 export const authorColumns = {

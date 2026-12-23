@@ -6,7 +6,7 @@ import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { CommentButton } from '@/components/feed/text-editor/buttons';
 import { TypeaheadPlugin } from '@/components/feed/text-editor/plugins';
 import { TooltipPopover } from '@/components/global/tooltip';
-import { CommentLines, Paperclip } from '@/components/icons';
+import { CommentLines } from '@/components/icons';
 import { $createMentionNode, EditorExtension } from '@/lib/editor/extensions';
 import { searchTags, searchUsers } from '@/lib/editor/suggestions';
 
@@ -69,8 +69,9 @@ export function CommentEditor({ postId, ref }: { postId: string; ref: React.Ref<
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 flex justify-between py-2 pr-2 pl-3">
-            <div className="flex items-center">
+          <div className="absolute inset-x-0 bottom-0 flex justify-end py-2 pr-2 pl-3">
+            {/* REMOVED COMMENT FILE BUTTON UNTIL NEEDED
+              <div className="flex items-center">
               <button
                 type="button"
                 className="-m-1 flex size-4 items-center justify-center rounded-full text-zinc-600 focus-within:outline-2 focus-within:outline-indigo-500 hover:text-zinc-900 sm:size-10 md:size-6 dark:text-zinc-300 dark:hover:text-white"
@@ -78,7 +79,7 @@ export function CommentEditor({ postId, ref }: { postId: string; ref: React.Ref<
                 <Paperclip aria-hidden="true" className="size-4 md:size-6" />
                 <span className="sr-only">Attach a file</span>
               </button>
-            </div>
+            </div> */}
             <div className="flex shrink-0 items-center gap-x-4">
               <CommentButton postId={postId} />
             </div>
