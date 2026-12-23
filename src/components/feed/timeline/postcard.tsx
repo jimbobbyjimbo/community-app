@@ -9,6 +9,7 @@ import type { LinkPreview } from '@/lib/types';
 import { CommentList } from './comments/comment-list';
 import { PostContent } from './content';
 import { PostActions } from './post-actions';
+import { PostMedia } from './post-media';
 
 function isPreview(preview: unknown): preview is LinkPreview {
   return (
@@ -43,6 +44,7 @@ export function Postcard({ post }: { post: FeedPost }) {
         <p className="text-xxs font-light tracking-tight text-white/80 sm:text-xs">{postDate}</p>
       </div>
       <PostContent content={post.content} />
+      <PostMedia media={post.media} />
       {isPreview(post.linkPreview) && <LinkCardPost preview={post.linkPreview} />}
       <PostActions postId={post.id} reactions={post.reactions} />
       <CommentList postId={post.id} comments={post.comments} total={post.commentCount} />
