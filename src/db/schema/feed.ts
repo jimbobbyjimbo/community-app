@@ -18,7 +18,7 @@ export const contentStatusEnum = pgEnum('content_status', [
 ]);
 
 export const mediaKindEnum = pgEnum('media_kind', ['image', 'video', 'document']);
-export const mediaStatusEnum = pgEnum('media_status', ['pending', 'done']);
+export const mediaStatusEnum = pgEnum('media_status', ['pending', 'done', 'public']);
 
 export const category = table('category', {
   id: t.serial('id').primaryKey(),

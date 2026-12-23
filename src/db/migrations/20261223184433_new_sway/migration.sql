@@ -1,0 +1,1 @@
+ALTER TYPE "media_status" ADD VALUE 'public';

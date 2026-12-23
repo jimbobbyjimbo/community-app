@@ -1,11 +1,19 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import {
+  CopyObjectCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+} from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import 'server-only';
 import sharp from 'sharp';
 
-import { MEDIA_BUCKET, s3 } from '@/lib/clients/s3';
+import { publicFiles } from '@/lib/clients/media';
+import { MEDIA_BUCKET, PUBLIC_BUCKET, s3 } from '@/lib/clients/s3';
 import { IMAGE_FORMATS } from '@/utils/files';
+
+const CACHE = 'public, max-age=31536000, immutable';
 
 export const pendingKey = (userId: string, id: string, suffix = '') =>
   `pending/${userId}/${id}${suffix}`;
@@ -51,6 +59,40 @@ export async function signedPendingUrl(key: string | null) {
   return getSignedUrl(s3, new GetObjectCommand({ Bucket: MEDIA_BUCKET, Key: key }), {
     expiresIn: 3600,
   });
+}
+
+export async function copyToPublic(
+  fromKey: string,
+  toKey: string,
+  contentType: string,
+  disposition?: string,
+) {
+  await s3.send(
+    new CopyObjectCommand({
+      Bucket: PUBLIC_BUCKET,
+      Key: toKey,
+      CopySource: `${MEDIA_BUCKET}/${fromKey}`, // keys are only [a-z0-9/-.], so no encoding needed
+      MetadataDirective: 'REPLACE',
+      ContentType: contentType,
+      CacheControl: CACHE,
+      ...(disposition && { ContentDisposition: disposition }),
+    }),
+  );
+}
+
+export function attachmentDisposition(filename: string) {
+  const ascii = filename.replace(/[^\x20-\x7e]|["\\]/g, '_');
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+}
+
+export async function publishPoster(pendingPosterKey: string, mediaId: string) {
+  const out = await sharp(await readPending(pendingPosterKey), { limitInputPixels: 40_000_000 })
+    .resize({ width: 960, height: 960, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 75 })
+    .toBuffer();
+  const key = `videos/${mediaId}-poster.webp`;
+  await publicFiles.upload(key, out, { contentType: 'image/webp', cacheControl: CACHE });
+  return key;
 }
 
 /** Decodes the real image, not a claimed one from browser. */

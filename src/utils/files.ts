@@ -45,6 +45,23 @@ export const FILE_MIME_TYPES = [
 ] as const;
 export const VIDEO_MIME_TYPES = ['video/mp4', 'video/mpeg', 'video/ogg', 'video/webm'] as const;
 
+export const EXTENSIONS: Record<string, string> = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/ogg': 'ogv',
+  'video/mpeg': 'mpeg',
+  'application/pdf': 'pdf',
+  'application/rtf': 'rtf',
+  'text/plain': 'txt',
+  'text/csv': 'csv',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'application/vnd.ms-powerpoint': 'ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+  'application/vnd.ms-excel': 'xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+};
+
 export const VARIANTS = {
   avatars: {
     maxBytes: AVATAR_MAX_BYTES,

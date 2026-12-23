@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { getOpenGraph } from '@/actions/auth/feed';
 import { storeLinkImage } from '@/data/storage/image';
 import { deletePending } from '@/data/storage/media';
+import { promotePostMedia } from '@/data/storage/promote';
 import { db, dbp } from '@/db/drizzle';
 import {
   hashtag,
@@ -161,7 +162,7 @@ export async function createPost(
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
   const { linkPreview, image } = await buildLinkPreview(firstUrl, withLinkCard);
 
-  await withImageCleanup(image, () =>
+  const postId = await withImageCleanup(image, () =>
     dbp.transaction(async (tx) => {
       const [created] = await tx
         .insert(post)
@@ -170,9 +171,11 @@ export async function createPost(
       await syncPostLinks(tx, created.id, tags, mentionIds);
       await syncAttachments(tx, created.id, userId, list); // nothing to remove on a new post
       if (status === 'published') await notifyMentions(tx, userId, created.id, mentionIds);
+      return created.id;
     }),
   );
 
+  if (status === 'published') await promotePostMedia(postId);
   revalidatePath(status === 'draft' ? '/feed/drafts' : '/feed');
 }
 
@@ -229,6 +232,7 @@ export async function publishPost(
   attachments: unknown,
 ) {
   await saveDraft(postId, serialized, withLinkCard, true, attachments);
+  await promotePostMedia(postId);
   revalidatePath('/feed/drafts');
   revalidatePath('/feed'); // #3
 }
