@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import type { LexNode } from '@/lib/types';
+import { readEditorContent, type LexNode } from '@/lib/definitions/editor';
 
 // From lexical's LexicalConstants: IS_BOLD = 1, IS_ITALIC = 2, IS_STRIKETHROUGH = 4, IS_UNDERLINE = 8, IS_CODE = 16
 export function formatText(text: string, format = 0): ReactNode {
@@ -77,7 +77,7 @@ export function renderNode(node: LexNode, key: number): ReactNode {
 }
 
 export function renderNodeSmall(node: LexNode, key: number): ReactNode {
-  const kids = node.children?.map(renderNode);
+  const kids = node.children?.map(renderNodeSmall);
 
   switch (node.type) {
     case 'paragraph':
@@ -138,14 +138,18 @@ export function renderNodeSmall(node: LexNode, key: number): ReactNode {
   }
 }
 
+function Unreadable() {
+  return <p className="m-0 font-serif text-sm text-zinc-400 italic">This content can’t be shown.</p>;
+}
+
 export function CommentContent({ content }: { content: unknown }) {
-  const root = (content as { root?: LexNode } | null)?.root;
-  if (!root?.children) return null;
-  return <div className="space-y-2">{root.children.map(renderNodeSmall)}</div>;
+  const parsed = readEditorContent(content);
+  if (!parsed) return <Unreadable />;
+  return <div className="space-y-2">{parsed.root.children.map(renderNodeSmall)}</div>;
 }
 
 export function PostContent({ content }: { content: unknown }) {
-  const root = (content as { root?: LexNode } | null)?.root;
-  if (!root?.children) return null;
-  return <div className="space-y-2">{root.children.map(renderNode)}</div>;
+  const parsed = readEditorContent(content);
+  if (!parsed) return <Unreadable />;
+  return <div className="space-y-2">{parsed.root.children.map(renderNode)}</div>;
 }
