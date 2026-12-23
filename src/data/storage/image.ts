@@ -12,7 +12,10 @@ import {
   imageSizeError,
 } from '@/utils/files';
 
-const opts = { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' };
+const opts = {
+  contentType: 'image/webp',
+  cacheControl: 'public, max-age=31536000, s-maxage=86400, immutable',
+};
 
 export type LinkImage = { key: string; layout: 'large' | 'compact' };
 

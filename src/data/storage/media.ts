@@ -13,7 +13,7 @@ import { publicFiles } from '@/lib/clients/media';
 import { MEDIA_BUCKET, PUBLIC_BUCKET, s3 } from '@/lib/clients/s3';
 import { IMAGE_FORMATS } from '@/utils/files';
 
-const CACHE = 'public, max-age=31536000, immutable';
+const CACHE = 'public, max-age=31536000, s-maxage=86400, immutable';
 
 export const pendingKey = (userId: string, id: string, suffix = '') =>
   `pending/${userId}/${id}${suffix}`;
