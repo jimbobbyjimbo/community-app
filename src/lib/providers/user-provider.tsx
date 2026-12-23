@@ -12,13 +12,10 @@ import {
 } from 'react';
 
 import { updatePrefs } from '@/actions/auth/user-prefs';
-import { updateUserPrefs } from '@/data/revalidations';
-import { reducePrefs, type PrefAction, type SettableKey, type UserPrefs } from '@/utils/prefs';
+import { reducePrefs, type DisplayPrefs, type SetAction, type SettableKey } from '@/utils/prefs';
 
-type PrefContextValue = UserPrefs & {
-  set: <K extends SettableKey>(key: K, value: UserPrefs[K]) => void;
-  mute: (until: Date | null) => void;
-  unmute: () => void;
+type PrefContextValue = DisplayPrefs & {
+  set: <K extends SettableKey>(key: K, value: DisplayPrefs[K]) => void;
 };
 
 const UserPrefContext = createContext<PrefContextValue | null>(null);
@@ -27,20 +24,19 @@ export function UserProvider({
   initialPrefs,
   children,
 }: {
-  initialPrefs: UserPrefs;
+  initialPrefs: DisplayPrefs;
   children: ReactNode;
 }) {
   const [prefs, setPrefs] = useState(initialPrefs); // confirmed
   const [optimisticPrefs, applyOptimistic] = useOptimistic(prefs, reducePrefs); // displayed
 
   const value = useMemo<PrefContextValue>(() => {
-    const dispatch = (action: PrefAction) => {
+    const dispatch = (action: SetAction) => {
       startTransition(async () => {
         applyOptimistic(action);
         try {
           const res = await updatePrefs(action);
           if (res.ok) {
-            updateUserPrefs().catch(() => {});
             // State updates after `await` need their own transition
             startTransition(() => setPrefs((p) => reducePrefs(p, action)));
           } else {
@@ -54,9 +50,7 @@ export function UserProvider({
 
     return {
       ...optimisticPrefs,
-      set: (key, value) => dispatch({ type: 'set', key, value } as PrefAction),
-      mute: (until) => dispatch({ type: 'mute', until }),
-      unmute: () => dispatch({ type: 'unmute' }),
+      set: (key, value) => dispatch({ type: 'set', key, value } as SetAction),
     };
   }, [optimisticPrefs, applyOptimistic]);
 

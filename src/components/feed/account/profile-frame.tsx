@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 
 import { newProfile, updateProfile } from '@/actions/auth/user-profile';
 import { AccountToggle, Preferences, ProfileForm, Security } from '@/components/feed/account';
-import { getUserPrefs, getUserProfile } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
+import { getUserProfile } from '@/data/user-profile';
 import { getColour } from '@/utils/colours';
 
 export async function ProfileFrame({ option }: { option: string }) {

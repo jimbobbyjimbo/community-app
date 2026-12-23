@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { loadInitialPosts } from '@/actions/auth/feed';
 import { MainPost } from '@/components/feed/main/main-post';
-import { getUserPrefs, getUserProfile } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
+import { getUserProfile } from '@/data/user-profile';
 
 import { OptimisticPostsProvider } from './optimistic-posts';
 import { Timeline } from './timeline';

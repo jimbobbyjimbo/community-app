@@ -14,7 +14,6 @@ export function ColourChart() {
         colour.value === 'white' ? null : (
           <button
             key={colour.value}
-            aria-labelledby="colour-id"
             onClick={() => set('colourScheme', colour.value)}
             className={cx(
               'aspect-square border bg-transparent text-sm/6 transition-colors duration-200 ease-out',
@@ -27,7 +26,7 @@ export function ColourChart() {
               <div
                 className={cx('size-16 rounded-full bg-linear-to-br lg:size-12', colour.gradient)}
               />
-              <span id="colour-id">{colour.name}</span>
+              <span>{colour.name}</span>
             </div>
           </button>
         ),

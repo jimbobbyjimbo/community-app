@@ -15,7 +15,7 @@ export function AdminMenu() {
   const { tab } = getColour(colourScheme);
 
   const fullSidebar = sidebar === 'wide';
-  const currentPage = pathname === '/admin';
+  const currentPage = pathname === '/feed/admin';
 
   return (
     <nav className="relative w-full flex-1">

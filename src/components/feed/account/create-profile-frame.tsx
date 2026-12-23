@@ -3,7 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 
 import { newProfile } from '@/actions/auth/user-profile';
 import { ProfileForm } from '@/components/feed/account';
-import { getUserPrefs, getUserProfile } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
+import { getUserProfile } from '@/data/user-profile';
 import { getColour } from '@/utils/colours';
 
 export async function CreateProfileFrame() {

@@ -1,6 +1,6 @@
 import cx from 'classix';
 
-import { getUserPrefs } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
 import { getColour } from '@/utils/colours';
 
 export async function AdminDashboard({ children }: { children: React.ReactNode }) {
