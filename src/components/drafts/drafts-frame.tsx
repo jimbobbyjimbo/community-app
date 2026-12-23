@@ -2,7 +2,8 @@ import cx from 'classix';
 import { redirect } from 'next/navigation';
 
 import { loadDraftPosts } from '@/actions/auth/feed';
-import { getUserPrefs, getUserProfile } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
+import { getUserProfile } from '@/data/user-profile';
 import { getColour } from '@/utils/colours';
 
 import { DraftCard } from './draft-card';

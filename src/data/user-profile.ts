@@ -1,14 +1,12 @@
 'use server';
 
 import { cacheTag } from 'next/cache';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { avatarUrl } from '@/data/storage/avatar';
 import { dbr } from '@/db/drizzle';
 import { userProfile } from '@/db/schema';
 import { getSession } from '@/lib/auth/session';
-import { cookieName, DEFAULT_WO_SIDEBAR, type UserPrefs } from '@/utils/prefs';
 
 type UserProfile = typeof userProfile.$inferInsert;
 export interface ExtUserProfile extends UserProfile {
@@ -51,34 +49,5 @@ export async function getUserProfile(): Promise<ExtUserProfile> {
     avatarKey: profile.avatarSmallKey,
     avatarSrc: avatarUrl(profile.avatarSmallKey),
     emailVerified: verifiedEmail ? verifiedEmail : false,
-  };
-}
-
-export async function getUserPrefs(): Promise<UserPrefs> {
-  'use cache: private';
-  cacheTag('user_prefs');
-
-  const { userId } = await getSession();
-
-  if (!userId) {
-    redirect('/auth/sign-in');
-  }
-
-  const prefs = await dbr.query.userPreferences.findFirst({
-    where: { userId },
-  });
-
-  const jar = await cookies();
-  const sidebar = jar.get(cookieName('sidebar'))?.value;
-
-  if (!prefs)
-    return {
-      sidebar: sidebar === 'narrow' ? sidebar : 'wide',
-      ...DEFAULT_WO_SIDEBAR,
-    };
-
-  return {
-    sidebar: sidebar === 'narrow' ? sidebar : 'wide',
-    ...prefs,
   };
 }

@@ -80,7 +80,3 @@ export function parseOpenGraph(html: string, sourceUrl?: string): OgMetadata {
     url: get('url'),
   };
 }
-
-export async function handleOgMetadata(url: string): Promise<OgMetadata> {
-  return parseOpenGraph(url);
-}

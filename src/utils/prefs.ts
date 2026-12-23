@@ -33,38 +33,35 @@ export type PrefAction =
   | { type: 'mute'; until: Date | null } // null = indefinite
   | { type: 'unmute' };
 
-export type PrefType =
-  | 'sidebar'
-  | 'colourScheme'
-  | 'themeMode'
-  | 'motionPref'
-  | 'fontSize'
-  | 'muted'
-  | 'mutedUntil';
-
-export const cookieName = (key: SettableKey) => `pref-${key}`;
+export const PREFS_COOKIE = 'prefs';
+export type DisplayPrefs = Pick<UserPrefs, SettableKey>;
 
 export function isAllowed<K extends SettableKey>(key: K, value: unknown): value is UserPrefs[K] {
   return (ALLOWED[key] as readonly unknown[]).includes(value);
 }
 
-/** Single source of truth for state transitions (client + server). */
-export function reducePrefs(state: UserPrefs, action: PrefAction): UserPrefs {
-  switch (action.type) {
-    case 'set':
-      return { ...state, [action.key]: action.value };
-    case 'mute':
-      return { ...state, muted: action.until === null, mutedUntil: action.until };
-    case 'unmute':
-      return { ...state, muted: false, mutedUntil: null };
+export function parsePrefs(raw?: string): DisplayPrefs | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    const keys = Object.keys(ALLOWED) as SettableKey[];
+    return keys.every((k) => isAllowed(k, data?.[k])) ? data : null;
+  } catch {
+    return null;
   }
 }
 
-export const DEFAULT_WO_SIDEBAR: Omit<UserPrefs, 'sidebar'> = {
+/** Single source of truth for state transitions (client + server). */
+export function reducePrefs(state: DisplayPrefs, action: SetAction): DisplayPrefs {
+  return { ...state, [action.key]: action.value };
+}
+
+export type SetAction = Extract<PrefAction, { type: 'set' }>;
+
+export const DEFAULT_PREFS: DisplayPrefs = {
+  sidebar: 'wide',
   colourScheme: 'slate',
   themeMode: 'system',
   motionPref: 'system',
   fontSize: 'regular',
-  muted: false,
-  mutedUntil: null,
 };

@@ -1,9 +1,11 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { flatten, parse, safeParse } from 'valibot';
 
 import { checkInviteToken, setInviteUsed } from '@/data/auth/invites';
+import { prefsFromDb } from '@/data/user-prefs';
 import { isRateLimited } from '@/lib/auth/rate-limit';
 import { auth } from '@/lib/auth/server';
 import { saveSession } from '@/lib/auth/session';
@@ -21,6 +23,8 @@ import {
   SignInSchema,
   SignUpSchema,
 } from '@/lib/definitions/auth';
+import { COOKIE_OPTS_YEAR } from '@/utils/cookies';
+import { PREFS_COOKIE } from '@/utils/prefs';
 
 export async function invitesignup(values: SignUpOutput, token: string) {
   const validated = parse(SignUpSchema, values);
@@ -44,6 +48,7 @@ export async function invitesignup(values: SignUpOutput, token: string) {
       name: validated.name,
       email: validated.email,
       password: validated.password,
+      callbackURL: `${process.env.BASE_URL}/auth/sign-in?verified=1`,
     });
 
     if (error) {
@@ -76,6 +81,14 @@ export async function signin(values: SignInOutput) {
     email: data.user.email,
     verifiedEmail: data.user.emailVerified,
   });
+
+  try {
+    const prefs = await prefsFromDb(data.user.id);
+    (await cookies()).set(PREFS_COOKIE, JSON.stringify(prefs), COOKIE_OPTS_YEAR);
+  } catch (err) {
+    console.error('Could not set prefs cookie:', err); // don't block sign-in
+  }
+
   redirect('/feed');
 }
 

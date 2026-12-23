@@ -22,7 +22,7 @@ export async function verifyAdmin() {
   const { userId } = await getSession();
 
   if (!userId) {
-    redirect('/feed');
+    redirect('/auth/sign-in');
   }
 
   const profile = await dbr.query.userProfile.findFirst({
@@ -31,7 +31,7 @@ export async function verifyAdmin() {
   });
 
   if (profile?.role !== 'admin') {
-    redirect('/auth/sign-in');
+    redirect('/feed');
   }
 
   return { isAdmin: true, userId };

@@ -13,7 +13,7 @@ import {
   StreamMobileAvatar,
 } from '@/components/feed/sidebar';
 import { Theme } from '@/components/feed/theme';
-import { getUserPrefs } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
 import { UserProvider } from '@/lib/providers/user-provider';
 
 export default async function FeedLayout({ children }: { children: ReactNode }) {

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { getMember } from '@/data/feed/users';
 import { avatarUrl } from '@/data/storage/avatar';
-import { getUserPrefs } from '@/data/user-profile';
+import { getUserPrefs } from '@/data/user-prefs';
 import { verifySession } from '@/lib/auth/dal';
 import { getColour } from '@/utils/colours';
 

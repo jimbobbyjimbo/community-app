@@ -8,7 +8,6 @@ import { startTransition, useActionState, useEffect, useRef, useState } from 're
 
 import { newProfile, updateProfile } from '@/actions/auth/user-profile';
 import { TextArea, TextInput, UsernameInput } from '@/components/forms';
-import { updateUserProfile } from '@/data/revalidations';
 import type { ExtUserProfile } from '@/data/user-profile';
 import type { ProfileActionState } from '@/lib/definitions/profile';
 import { ProfileSchema } from '@/lib/definitions/profile';
@@ -40,7 +39,6 @@ export function ProfileForm({ submitAction: serverAction, user, tab }: Props) {
 
   const handleSubmit: SubmitHandler<typeof ProfileSchema> = (values) => {
     startTransition(() => submitProfile(values));
-    updateUserProfile().catch(() => {});
   };
 
   useEffect(() => {
