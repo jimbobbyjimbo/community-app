@@ -92,11 +92,6 @@ export type UploadInput = {
   file?: File | undefined;
   filename?: string;
 };
-
-export type UploadResult =
-  | { ok: true; key: string; small: string }
-  | { ok: false; error: string }
-  | { ok: true; key: null; small: null };
 /* V ------------------------------------------------------------------------------------------ V */
 /* W ------------------------------------------------------------------------------------------ W */
 /* X ------------------------------------------------------------------------------------------ X */

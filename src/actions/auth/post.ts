@@ -130,7 +130,7 @@ async function saveDraft(
   withLinkCard: boolean,
   publish: boolean,
 ) {
-  await requirePostId(postId); // #2
+  requirePostId(postId); // #2
   const { userId } = await verifySession();
   const { content, tags, firstUrl, mentionIds } = await parseContent(serialized);
 

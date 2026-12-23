@@ -4,10 +4,10 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { getMember } from '@/data/feed/users';
-import { avatarUrl } from '@/data/storage/avatar';
 import { getUserPrefs } from '@/data/user-prefs';
 import { verifySession } from '@/lib/auth/dal';
 import { getColour } from '@/utils/colours';
+import { assetUrl } from '@/utils/images';
 
 export async function MemberFrame({ props }: { props: PageProps<'/feed/members/[username]'> }) {
   await verifySession();
@@ -25,7 +25,7 @@ export async function MemberFrame({ props }: { props: PageProps<'/feed/members/[
       <div className="space-y-4 lg:space-y-6">
         <div className="flex items-center gap-x-4">
           <Image
-            src={avatarUrl(member.avatarKey) ?? '/default-avatar.png'}
+            src={assetUrl(member.avatarKey) ?? '/default-avatar.png'}
             width={120}
             height={120}
             alt=""

@@ -7,7 +7,7 @@ import * as v from 'valibot';
 
 import { getInvitedType } from '@/data/auth/invites';
 import { updateUserProfile } from '@/data/revalidations';
-import { processImage } from '@/data/storage/image';
+import { processImageFile } from '@/data/storage/image';
 import { db, dbr } from '@/db/drizzle';
 import { userProfile } from '@/db/schema/user';
 import { verifySession } from '@/lib/auth/dal';
@@ -57,7 +57,7 @@ export async function newProfile(
   const id = randomUUID();
   const s3Key = `${userId}/${id}`;
 
-  const avatar = await processImage(data.avatar ?? null, 'avatars', s3Key);
+  const avatar = await processImageFile(data.avatar ?? null, 'avatars', s3Key);
   if (!avatar.ok) return { errors: { avatar: [avatar.error] } };
 
   try {
@@ -94,7 +94,7 @@ export async function updateProfile(
   const id = randomUUID();
   const s3Key = `${userId}/${id}`;
 
-  const avatar = await processImage(data.avatar ?? null, 'avatars', s3Key);
+  const avatar = await processImageFile(data.avatar ?? null, 'avatars', s3Key);
   if (!avatar.ok) return { errors: { avatar: [avatar.error] } };
 
   const existing = await dbr.query.userProfile.findFirst({

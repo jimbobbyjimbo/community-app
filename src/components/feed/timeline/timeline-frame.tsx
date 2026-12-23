@@ -5,6 +5,7 @@ import { MainPost } from '@/components/feed/main/main-post';
 import { getUserPrefs } from '@/data/user-prefs';
 import { getUserProfile } from '@/data/user-profile';
 
+import { UploadTest } from '../test/upload-test';
 import { OptimisticPostsProvider } from './optimistic-posts';
 import { Timeline } from './timeline';
 
@@ -20,6 +21,7 @@ export default async function TimelineFrame() {
   return (
     <OptimisticPostsProvider author={{ username: user.username, avatarSrc: user.avatarSrc }}>
       <MainPost colour={colourScheme}>
+        <UploadTest />
         <Timeline initialPosts={posts} initialCursor={nextCursor} />
       </MainPost>
     </OptimisticPostsProvider>

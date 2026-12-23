@@ -12,13 +12,13 @@ import { requirePostId } from '@/lib/auth/guards';
 import { parseContent, upsertHashtags } from './post';
 
 export async function loadAllComments(postId: string) {
-  await requirePostId(postId);
+  requirePostId(postId);
   const { userId } = await verifySession();
   return getPostComments(postId, userId);
 }
 
 export async function createComment(postId: string, serialized: string) {
-  await requirePostId(postId);
+  requirePostId(postId);
   const { userId } = await verifySession();
   const { content, tags, mentionIds } = await parseContent(serialized);
 
